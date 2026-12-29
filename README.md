@@ -39,7 +39,7 @@ python -B "$NODE/tests/check_nodes.py"
 
 ## Weights
 
-**[Download Q2 E8P](https://huggingface.co/AtomicChat/MAGI-2-E8P-2bit#how-to-run)** and **[Q3 W3A8](https://huggingface.co/AtomicChat/MAGI-2-W3A8#how-to-run)** without signing in. The release includes the engine and workflows. The weights live on Hugging Face. Q4 currently requires repository access.
+Download **[Q2 E8P](https://huggingface.co/AtomicChat/MAGI-2-E8P-2bit#how-to-run)**, **[Q3 W3A8](https://huggingface.co/AtomicChat/MAGI-2-W3A8#how-to-run)** or **[Q4 W4A8](https://huggingface.co/AtomicChat/MAGI-2-W4A8#how-to-run)** from Hugging Face without signing in. The GitHub release includes the engine and workflows.
 
 | Weight format | Transformer on disk | Engine path | Measured runs |
 |---|---:|---|---|
