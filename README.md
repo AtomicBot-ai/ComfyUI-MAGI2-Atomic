@@ -51,6 +51,8 @@ The older runs used different systems and software. Only the headline Q3 compari
 
 **One prompt on the same RTX 5090.** Q2 **2m 43s** · Q3 **2m 49s** · Q4 **3m 58s**. All three runs used the same text embeddings and initial noise. Q2 uses E8P with BF16 MMA. Q3 and Q4 use INT8 MoE. These are single runs. [Video comparison](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/MAGI-2-RTX-5090-Q2-Q3-Q4.mp4) · [Interactive ZIP](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/MAGI-2-RTX-5090-Q2-Q3-Q4-viewer.zip) · [Protocol and metrics](benchmarks/rtx-5090-single/).
 
+**[Quality across all 195 frames](benchmarks/rtx-5090-quality/)** · At native size, mean MUSIQ was **56.41 for Q2, 63.36 for Q3 and 63.60 for Q4**. At a 512 px long edge, the Q3–Q4 gap grew from 0.24 to 2.07 points. One prompt cannot establish equal quality. [Download the interactive charts with all three videos](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/MAGI-2-RTX-5090-quality.html).
+
 Follow [the Q3 download and verification commands](https://huggingface.co/AtomicChat/MAGI-2-W3A8#how-to-run). All 41 transformer shards occupy **214.73 GB**. Keep the index, config and shards in `models/diffusion_models/magi2_w3a8/`. Put `audio_latent_stats.safetensors` one directory above the shards. Allow additional space for the files below, the environment and outputs.
 
 ## Companion models

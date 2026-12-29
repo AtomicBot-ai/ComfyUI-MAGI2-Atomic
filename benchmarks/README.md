@@ -33,9 +33,22 @@ Same physical machine, single yellow Labrador prompt, seed 45. Each row measures
 
 Costs in these two tables use the rental rate of USD 1.4522 per hour, with weights staged. Batch costs divide total stage or graph time by four. They exclude installation, downloads, idle time and traffic charges.
 
+## RTX 5090 · frame quality
+
+[**Open the quality report**](rtx-5090-quality/) · [Download the interactive comparison](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/MAGI-2-RTX-5090-quality.html) · [195 frames CSV](rtx-5090-quality/frames.csv)
+
+The same three MP4s were evaluated at two sizes. Q3 used 60.25 GB less storage and finished 68.57 s earlier than Q4 on this prompt. Their mean MUSIQ gap depends on the evaluation size. Q2 showed the least movement and highest consistency. These measures describe one seed.
+
+| Mean per clip | Q2 | Q3 | Q4 |
+|---|---:|---:|---:|
+| MUSIQ · original 640 × 352 | 56.41 | 63.36 | 63.60 |
+| MUSIQ · 512 × 281 | 53.90 | 59.51 | 61.58 |
+| Aesthetic prediction | 6.94 | 6.93 | 7.07 |
+| Subject consistency | 0.9249 | 0.8874 | 0.9180 |
+
 ## Verify the numbers
 
-From a local clone, run `python3 benchmarks/verify.py` with Python 3.9 or later. This checks stored timings, noise and conditioning hashes, memory peaks, per-clip cost, MP4 checksums and probe manifests. It needs no GPU. [Verification source](verify.py).
+From a local clone, run `python3 benchmarks/verify.py` with Python 3.9 or later. This checks stored timings, noise and conditioning hashes, memory peaks, per-clip cost, MP4 checksums, probe manifests, per-frame measurements and score averages. It needs no GPU. [Verification source](verify.py).
 
 ## Other measurements
 

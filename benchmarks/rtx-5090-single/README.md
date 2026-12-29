@@ -4,7 +4,7 @@ A yellow Labrador on Mars, seed **45**. Each row is one complete graph on the sa
 
 **Q3 used 60.25 GB less storage than Q4** and took 28.9% less time through MP4 in this run. Both used the same INT8 MoE kernel family.
 
-[All metrics CSV](comparison.csv) · [Every step CSV](steps.csv) · [File checksums](SHA256SUMS) · [Hardware](../rtx-5090-q3/#hardware-and-limits) · [Four-prompt benchmark](../rtx-5090-q3/)
+[**Frame quality report**](../rtx-5090-quality/) · [Interactive quality charts](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/MAGI-2-RTX-5090-quality.html) · [Timing CSV](comparison.csv) · [Every step CSV](steps.csv) · [File checksums](SHA256SUMS) · [Hardware](../rtx-5090-q3/#hardware-and-limits) · [Four-prompt benchmark](../rtx-5090-q3/)
 
 | Checkpoint | Size | Native path | Sampler | Through MP4 | Peak GPU | Peak RSS | Expert reads | Graph cost |
 |---|---:|---|---:|---:|---:|---:|---:|---:|

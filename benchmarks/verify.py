@@ -119,6 +119,53 @@ def compare_checkpoints():
         print(f"Q{bits}, one clip: {metrics['workflow_s']:.2f} s, {gpu:.2f} GiB GPU, USD {cost:.4f}")
 
 
+def compare_quality():
+    folder = ROOT / "rtx-5090-quality"
+    verify_files(folder)
+    data = read(folder / "measured.json")
+    protocol = data["protocol"]
+    count = protocol["frames"]
+    names = {"q2", "q3", "q4"}
+    require(count == 65 and set(data["metrics"]) == set(data["series"]) == names, "quality samples")
+    summary = table(folder / "summary.csv")
+    frames = table(folder / "frames.csv")
+    require(len(summary) == 3 and {row["checkpoint"] for row in summary} == names, "summary CSV")
+    require(len(frames) == len(names) * count, "frame CSV")
+    pairs = {"flow_residual_mae", "motion_p90_px", "subject_consistency", "background_consistency"}
+    audio = {"rms_dbfs", "peak_dbfs", "clipped_fraction", "left_right_corr"}
+    images = {"laplacian_variance", "visual_clip_B32", "full_clip_B32", "visual_clip_L14",
+              "full_clip_L14", "aesthetic_0_10", "musiq_spaq_0_100", "musiq_native_0_100"}
+    for row in summary:
+        q = row["checkpoint"]
+        require(digest(SINGLE / q / "labrador.mp4") == protocol["video_sha256"][q], q + " quality source")
+        prompt = read(SINGLE / q / "workflow.json")["1"]["inputs"]["prompts"]
+        require(prompt == protocol["full_prompt"] and prompt.startswith(protocol["visual_prompt"]), "prompt")
+        subset = [r for r in frames if r["checkpoint"] == q]
+        require(len(subset) == count, q + " length")
+        for i, frame in enumerate(subset):
+            same(frame["frame"], i + 1, "frame number")
+            same(frame["start_s"], i / 12.5, "frame time")
+        series = data["series"][q]
+        require(set(series) == set(data["metrics"][q]) == pairs | audio | images, "quality fields")
+        for key, values in series.items():
+            label = f"{q} {key}"
+            if key in audio:
+                result = values
+            else:
+                offset = int(key in pairs)
+                require(len(values) == count - offset, label + " length")
+                if offset:
+                    require(subset[0][key] == "", label + " first frame")
+                for score, frame in zip(values, subset[offset:]):
+                    same(score, frame[key], label + " CSV")
+                result = statistics.fmean(values)
+            require(math.isfinite(result), label + " finite")
+            same(result, data["metrics"][q][key], label + " mean")
+            same(result, row[key], label + " summary")
+    print("Quality: 3 matched MP4s, 195 frames, 192 frame pairs, 16 measures per clip")
+
+
 if __name__ == "__main__":
     compare_engines()
     compare_checkpoints()
+    compare_quality()
