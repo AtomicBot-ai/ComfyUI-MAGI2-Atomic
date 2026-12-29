@@ -45,9 +45,11 @@ python -B "$NODE/tests/check_nodes.py"
 |---|---:|---|---|
 | [Q3 · W3A8](https://huggingface.co/AtomicChat/MAGI-2-W3A8) | 214.73 GB | Native INT8 MoE | [1 MP4 in 2m 49s](benchmarks/rtx-5090-single/) · [4 in 6m 44s](benchmarks/rtx-5090-q3/) |
 | [Q4 · W4A8](https://huggingface.co/AtomicChat/MAGI-2-W4A8) | 274.98 GB | Native INT8 MoE or Triton | [1 MP4 in 3m 58s](benchmarks/rtx-5090-single/) |
-| [Q2 · QuIP# E8P](https://huggingface.co/AtomicChat/MAGI-2-E8P-2bit) | 137.27 GB | Native MMA or patched Triton | Earlier patched batch of 4, 6 steps with DMD2, **7m 55s** client time. Native E8P expert decode checked |
+| [Q2 · QuIP# E8P](https://huggingface.co/AtomicChat/MAGI-2-E8P-2bit) | 137.27 GB | Native MMA or patched Triton | [1 MP4 in 2m 43s](benchmarks/rtx-5090-single/) |
 
 The older runs used different systems and software. Only the headline Q3 comparison holds the checkpoint and machine fixed across the two engines. [Earlier measurements](benchmarks/previous-runs/) · [Q4 graph](examples/Q4_16step_INT8_MoE.json) · [Q2 E8P graph](examples/Q2_16step_E8P_fused.json). E8P and QTIP have different layouts. The native Q2 path reads E8P.
+
+**One prompt on the same RTX 5090.** Q2 **2m 43s** · Q3 **2m 49s** · Q4 **3m 58s**. All three runs used the same text embeddings and initial noise. Q2 uses E8P with BF16 MMA. Q3 and Q4 use INT8 MoE. These are single runs. [Video comparison](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/MAGI-2-RTX-5090-Q2-Q3-Q4.mp4) · [Interactive ZIP](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/MAGI-2-RTX-5090-Q2-Q3-Q4-viewer.zip) · [Protocol and metrics](benchmarks/rtx-5090-single/).
 
 Follow [the Q3 download and verification commands](https://huggingface.co/AtomicChat/MAGI-2-W3A8#how-to-run). All 41 transformer shards occupy **214.73 GB**. Keep the index, config and shards in `models/diffusion_models/magi2_w3a8/`. Put `audio_latent_stats.safetensors` one directory above the shards. Allow additional space for the files below, the environment and outputs.
 

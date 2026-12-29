@@ -17,10 +17,15 @@ We timed both samplers directly. Upstream used its per-expert Q3 fallback. Its t
 
 ## RTX 5090 · one clip
 
+[![MAGI-2 on the same RTX 5090 with Q2 E8P, Q3 W3A8 and Q4 W4A8, seed 45.](../docs/single-clip-comparison.jpg)](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/MAGI-2-RTX-5090-Q2-Q3-Q4.mp4)
+
+[Watch Q2, Q3 and Q4](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/MAGI-2-RTX-5090-Q2-Q3-Q4.mp4) · [Download the interactive viewer](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/MAGI-2-RTX-5090-Q2-Q3-Q4-viewer.zip) · [SHA-256](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/MAGI-2-RTX-5090-Q2-Q3-Q4-SHA256SUMS.txt)
+
 Same physical machine, single yellow Labrador prompt, seed 45. Each row measures the complete ComfyUI graph once. A single clip has a different latency from the per-clip average of a batch.
 
 | Atomic checkpoint | Sampler | Through MP4 | Peak GPU | Graph cost | Files |
 |---|---:|---:|---:|---:|---|
+| [Q2 · QuIP# E8P](rtx-5090-single/) | 153.04 s | **2m 43s** | 22.33 GiB | USD 0.066 | [MP4](https://raw.githubusercontent.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/main/benchmarks/rtx-5090-single/q2/labrador.mp4) · [Graph](rtx-5090-single/q2/workflow.json) |
 | [Q3 · W3A8](rtx-5090-single/) | 157.64 s | **2m 49s** | 22.75 GiB | USD 0.068 | [MP4](https://raw.githubusercontent.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/main/benchmarks/rtx-5090-single/q3/labrador.mp4) · [Graph](rtx-5090-single/q3/workflow.json) |
 | [Q4 · W4A8](rtx-5090-single/) | 227.87 s | **3m 58s** | 22.65 GiB | USD 0.096 | [MP4](https://raw.githubusercontent.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/main/benchmarks/rtx-5090-single/q4/labrador.mp4) · [Graph](rtx-5090-single/q4/workflow.json) |
 
