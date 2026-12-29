@@ -39,7 +39,7 @@ python -B "$NODE/tests/check_nodes.py"
 
 ## Weights
 
-**Checkpoint access is currently private.** This repository contains the engine and workflows. You need access to the matching weights for inference. The video pairs and timing tables are available without model access.
+**[Download Q3 on Hugging Face](https://huggingface.co/AtomicChat/MAGI-2-W3A8)** without signing in. The release includes the engine and workflows. Download the weights separately. Q4 and Q2 currently require access to their respective repositories.
 
 | Weight format | Transformer on disk | Engine path | Evidence before the single-clip runs |
 |---|---:|---|---|
