@@ -2,13 +2,15 @@
 
 # Atomic MAGI-2 for ComfyUI
 
-Generate video with stereo audio on one RTX 5090. Our CUDA sampler groups tokens from four clips by expert so it can process them together on INT8 Tensor Cores. Attention stays separate for each clip.
+Generate video with stereo audio in ComfyUI. Atomic streams quantized weights from RAM and NVMe to an NVIDIA GPU. Our CUDA sampler groups tokens from four clips by expert so it can process them together on INT8 Tensor Cores. Attention stays separate for each clip.
 
-[**Watch the four pairs**](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/Atomic-MAGI-2-Q3-comparison.mp4) · [Checkpoint access](#weights) · [Install](#install) · [Benchmark](benchmarks/rtx-5090-q3/) · [Interactive viewer ZIP](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/Atomic-MAGI-2-viewer.zip)
+[**Watch the four pairs**](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/Atomic-MAGI-2-Q3-comparison.mp4) · [Checkpoint access](#weights) · [Install](#install) · [12 GB setup](benchmarks/rtx-5070-q3/) · [Speed benchmark](benchmarks/rtx-5090-q3/) · [Interactive viewer ZIP](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/Atomic-MAGI-2-viewer.zip)
 
 [![The same dragon prompt on MAGI-2-ComfyUI and Atomic. Q3 sampler times for four videos on one RTX 5090.](docs/benchmark.jpg)](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/Atomic-MAGI-2-Q3-comparison.mp4)
 
-**Four videos in 6m 44s** from prompts to MP4, with all 16 steps and no LoRA. Each clip lasts 5.2 seconds at 640 × 352, 12.5 fps with 44.1 kHz stereo. We used one 32 GB RTX 5090, 178.8 GiB of available system RAM and a fast NVMe drive.
+**[One video on a 12 GB RTX 5070](benchmarks/rtx-5070-q3/)** in 11m 23s, with 7.80 GiB peak GPU memory. The graph used up to 27.12 GB of host RAM. Setup reached 46.63 GB including file cache. The host allowed more than 32 GB. [Single-clip workflow](benchmarks/rtx-5070-q3/workflow.json) · [Watch the result](https://raw.githubusercontent.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/main/benchmarks/rtx-5070-q3/red-panda.mp4).
+
+**Four videos on one RTX 5090 in 6m 44s** from prompts to MP4, with all 16 steps and no LoRA. Each clip lasts 5.2 seconds at 640 × 352, 12.5 fps with 44.1 kHz stereo. We used one 32 GB RTX 5090, 178.8 GiB of available system RAM and a fast NVMe drive.
 
 | Four prompts · same W3A8 checkpoint | [MAGI-2-ComfyUI](https://github.com/alisson-anjos/MAGI-2-ComfyUI/tree/1c3e9d2c3246bc332a4f85fb1e9d73ad475780c8) | Atomic |
 |---|---:|---:|
@@ -22,7 +24,7 @@ The **4.83×** speedup applies to sampling in this single paired run. Upstream u
 
 ## Install
 
-Tested on Linux x86-64, RTX 5090 (SM 120), driver 620.70.06, Python 3.12, PyTorch 2.11.0+cu128 and ComfyUI 0.50.0. Use the [prebuilt archive](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases) with the matching environment or build from source. For the archive, verify `SHA256SUMS`, extract the node under `custom_nodes/` and install its `requirements.txt` in the ComfyUI environment.
+The same Linux x86-64 build ran on the RTX 5070 (12 GB) and RTX 5090 (32 GB), both SM 120, with Python 3.12 and PyTorch 2.11.0+cu128. The archive filename refers to the first test machine. For another GPU, build for its CUDA architecture and verify kernel compatibility. Use the [prebuilt archive](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases) with the matching environment or build from source. For the archive, verify `SHA256SUMS`, extract the node under `custom_nodes/` and install its `requirements.txt` in the ComfyUI environment.
 
 For a source build, start in the **ComfyUI root** with its virtual environment active and CUDA Toolkit 12.8 installed. The build needs nvcc, cuBLAS, CMake 3.24+, a C++20 compiler and development headers for OpenSSL and nlohmann-json.
 
@@ -66,7 +68,7 @@ hf download earlab/EAR_VAE pretrained_weight/ear_vae_44k.pyt \
 
 ## Run the batch
 
-Restart ComfyUI. The nodes appear under `Atomic/MAGI-2`. The [four-prompt example](examples/Q3_16step_INT8_MoE.json) is an API graph. Queue it on the local server from the ComfyUI root.
+Restart ComfyUI. For a 12 GB RTX 5070 use the [one-clip preset](benchmarks/rtx-5070-q3/workflow.json). The nodes appear under `Atomic/MAGI-2`. The [four-prompt example](examples/Q3_16step_INT8_MoE.json) is an API graph. Queue it on the local server from the ComfyUI root.
 
 ```bash
 GRAPH=custom_nodes/ComfyUI-MAGI2-Atomic/examples/Q3_16step_INT8_MoE.json
@@ -81,6 +83,8 @@ with urllib.request.urlopen(request, timeout=30) as reply:
     print(reply.read().decode())
 PY
 ```
+
+For the 5070 use `GRAPH=custom_nodes/ComfyUI-MAGI2-Atomic/benchmarks/rtx-5070-q3/workflow.json` in the first line. The one-clip graph writes to the main output folder.
 
 The server returns a prompt ID. Find the videos in `output/video/Atomic/` when the job finishes. In node `1`, separate new prompts with a line containing only `---`. The example uses seeds 42–45, one per prompt. For fewer than 178.8 GiB of available RAM, lower `ram_cache_gib` and start with `pinned_cache_gib=0`. The pinned cache is part of the RAM cache. Lower cache limits increase disk traffic.
 
