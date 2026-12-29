@@ -27,10 +27,14 @@ Same physical machine, single yellow Labrador prompt, seed 45. Each row measures
 
 Costs in these two tables use the rental rate of USD 1.4522 per hour, with weights staged. Batch costs divide total stage or graph time by four. They exclude installation, downloads, idle time and traffic charges.
 
+## Verify the numbers
+
+From a local clone, run `python3 benchmarks/verify.py` with Python 3.9 or later. This checks stored timings, noise and conditioning hashes, memory peaks, per-clip cost, MP4 checksums and probe manifests. It needs no GPU. [Verification source](verify.py).
+
 ## Other measurements
 
 - [Earlier Q3, Q4 and Q2 on RTX 5090](previous-runs/) used different hosts, Triton implementations and schedules.
-- [Early two-step CUDA prototypes](rtx-5090-probes/) compare with an internal Triton control.
+- [CUDA profiles and microbenchmarks](rtx-5090-probes/) cover 29 later probes, 13 isolated expert kernels and the original two-step Triton control.
 - [RTX 5070 with 12 GB](rtx-5070-q3/) produced a single Q3 MP4 in 11m 23s, with 7.80 GiB observed peak VRAM.
 
 [Install](../README.md#install) · [Weights](../README.md#weights) · [License](../LICENSE) · [Notice](../NOTICE)
