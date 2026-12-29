@@ -49,6 +49,12 @@ Atomic ran inside the ComfyUI executor. Its timer includes starting the native p
 
 One-second telemetry covered the upstream sampler and the full Atomic workflow. It can miss brief peaks. Short Atomic probes preceded the benchmark. We retained the OS page cache between runs. There were no repeated runs or reversed order. Results apply to this Q3 batch and software pair.
 
+### Measurement files
+
+[Atomic telemetry](atomic-telemetry.csv) · [Upstream telemetry](upstream-telemetry.csv) · [Atomic sampler events](atomic-sampler.json) · [Text and noise checksums](input-checks.json) · [Interactive comparison ZIP](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/Atomic-MAGI-2-viewer.zip)
+
+Each telemetry row records Unix time in seconds, memory in bytes except `gpu_mib`, GPU utilization in percent, power in watts, temperature in °C, clocks in MHz and PCIe generation and width. We sum `python_rss` and `denoiser_rss` per row and then take the maximum. RSS can include shared pages. Cgroup memory includes file cache. The sampler reports routed expert traffic separately from other reads.
+
 ## How similar were the clips?
 
 | Seed | Subject | Luma SSIM | RGB PSNR | WAV cosine |

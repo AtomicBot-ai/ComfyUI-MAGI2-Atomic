@@ -4,7 +4,7 @@
 
 Generate video with stereo audio in ComfyUI. Atomic streams quantized weights from RAM and NVMe to an NVIDIA GPU. Our CUDA sampler groups tokens from four clips by expert so it can process them together on INT8 Tensor Cores. Attention stays separate for each clip.
 
-[**Watch the four pairs**](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/Atomic-MAGI-2-Q3-comparison.mp4) · [Checkpoint access](#weights) · [Install](#install) · [12 GB setup](benchmarks/rtx-5070-q3/) · [Speed benchmark](benchmarks/rtx-5090-q3/) · [Interactive viewer ZIP](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/Atomic-MAGI-2-viewer.zip)
+[**Watch the four pairs**](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/Atomic-MAGI-2-Q3-comparison.mp4) · [Checkpoint access](#weights) · [Install](#install) · [12 GB setup](benchmarks/rtx-5070-q3/) · [RTX 5090 benchmarks](benchmarks/) · [Interactive viewer ZIP](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/Atomic-MAGI-2-viewer.zip)
 
 [![The same dragon prompt on MAGI-2-ComfyUI and Atomic. Q3 sampler times for four videos on one RTX 5090.](docs/benchmark.jpg)](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/Atomic-MAGI-2-Q3-comparison.mp4)
 
