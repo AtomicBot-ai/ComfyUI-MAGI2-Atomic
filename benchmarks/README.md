@@ -22,8 +22,9 @@ Same physical machine, single yellow Labrador prompt, seed 45. Each row measures
 | Atomic checkpoint | Sampler | Through MP4 | Peak GPU | Graph cost | Files |
 |---|---:|---:|---:|---:|---|
 | [Q3 · W3A8](rtx-5090-single/) | 157.64 s | **2m 49s** | 22.75 GiB | USD 0.068 | [MP4](https://raw.githubusercontent.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/main/benchmarks/rtx-5090-single/q3/labrador.mp4) · [Graph](rtx-5090-single/q3/workflow.json) |
+| [Q4 · W4A8](rtx-5090-single/) | 227.87 s | **3m 58s** | 22.65 GiB | USD 0.096 | [MP4](https://raw.githubusercontent.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/main/benchmarks/rtx-5090-single/q4/labrador.mp4) · [Graph](rtx-5090-single/q4/workflow.json) |
 
-[Step timings, memory, disk traffic and checksums](rtx-5090-single/) · [CSV](rtx-5090-single/comparison.csv)
+[Compare video and sound](rtx-5090-single/#video-and-evidence) · [Step timings, memory, disk traffic and checksums](rtx-5090-single/) · [CSV](rtx-5090-single/comparison.csv)
 
 Costs in these two tables use the rental rate of USD 1.4522 per hour, with weights staged. Batch costs divide total stage or graph time by four. They exclude installation, downloads, idle time and traffic charges.
 

@@ -41,10 +41,10 @@ python -B "$NODE/tests/check_nodes.py"
 
 **[Download Q3 on Hugging Face](https://huggingface.co/AtomicChat/MAGI-2-W3A8)** without signing in. The release includes the engine and workflows. Download the weights separately. Q4 and Q2 currently require access to their respective repositories.
 
-| Weight format | Transformer on disk | Engine path | Evidence before the single-clip runs |
+| Weight format | Transformer on disk | Engine path | Measured runs |
 |---|---:|---|---|
-| [Q3 · W3A8](https://huggingface.co/AtomicChat/MAGI-2-W3A8) | 214.73 GB | Native INT8 MoE | 4 clips, 16 steps, **6m 44s** through MP4 |
-| [Q4 · W4A8](https://huggingface.co/AtomicChat/MAGI-2-W4A8) | 274.98 GB | Native INT8 MoE or Triton | Earlier Triton batch of 4, 16 steps, **13m 56s** summed. Native INT8 tested on one head |
+| [Q3 · W3A8](https://huggingface.co/AtomicChat/MAGI-2-W3A8) | 214.73 GB | Native INT8 MoE | [1 MP4 in 2m 49s](benchmarks/rtx-5090-single/) · [4 in 6m 44s](benchmarks/rtx-5090-q3/) |
+| [Q4 · W4A8](https://huggingface.co/AtomicChat/MAGI-2-W4A8) | 274.98 GB | Native INT8 MoE or Triton | [1 MP4 in 3m 58s](benchmarks/rtx-5090-single/) |
 | [Q2 · QuIP# E8P](https://huggingface.co/AtomicChat/MAGI-2-E8P-2bit) | 137.27 GB | Native MMA or patched Triton | Earlier patched batch of 4, 6 steps with DMD2, **7m 55s** client time. Native E8P expert decode checked |
 
 The older runs used different systems and software. Only the headline Q3 comparison holds the checkpoint and machine fixed across the two engines. [Earlier measurements](benchmarks/previous-runs/) · [Q4 graph](examples/Q4_16step_INT8_MoE.json) · [Q2 E8P graph](examples/Q2_16step_E8P_fused.json). E8P and QTIP have different layouts. The native Q2 path reads E8P.
