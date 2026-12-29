@@ -39,7 +39,7 @@ python -B "$NODE/tests/check_nodes.py"
 
 ## Weights
 
-**[Download Q3 on Hugging Face](https://huggingface.co/AtomicChat/MAGI-2-W3A8)** without signing in. The release includes the engine and workflows. Download the weights separately. Q4 and Q2 currently require access to their respective repositories.
+**[Download Q2 E8P](https://huggingface.co/AtomicChat/MAGI-2-E8P-2bit#how-to-run)** and **[Q3 W3A8](https://huggingface.co/AtomicChat/MAGI-2-W3A8#how-to-run)** without signing in. The release includes the engine and workflows. The weights live on Hugging Face. Q4 currently requires repository access.
 
 | Weight format | Transformer on disk | Engine path | Measured runs |
 |---|---:|---|---|
@@ -53,7 +53,10 @@ The older runs used different systems and software. Only the headline Q3 compari
 
 **[Quality across all 195 frames](benchmarks/rtx-5090-quality/)** · At native size, mean MUSIQ was **56.41 for Q2, 63.36 for Q3 and 63.60 for Q4**. At a 512 px long edge, the Q3–Q4 gap grew from 0.24 to 2.07 points. One prompt cannot establish equal quality. [Download the interactive charts with all three videos](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/MAGI-2-RTX-5090-quality.html).
 
-Follow [the Q3 download and verification commands](https://huggingface.co/AtomicChat/MAGI-2-W3A8#how-to-run). All 41 transformer shards occupy **214.73 GB**. Keep the index, config and shards in `models/diffusion_models/magi2_w3a8/`. Put `audio_latent_stats.safetensors` one directory above the shards. Allow additional space for the files below, the environment and outputs.
+Use the download and checksum instructions for your checkpoint. Keep the 672-byte `audio_latent_stats.safetensors` file directly under `models/diffusion_models/`. Reserve additional space for the companion models, temporary files and outputs.
+
+- [Q2](https://huggingface.co/AtomicChat/MAGI-2-E8P-2bit#how-to-run) uses a single `models/diffusion_models/magi2_e8p_2bit.safetensors` file and the [E8P graph](benchmarks/rtx-5090-single/q2/workflow.json). The native path includes E8P decoding.
+- [Q3](https://huggingface.co/AtomicChat/MAGI-2-W3A8#how-to-run) and [Q4](https://huggingface.co/AtomicChat/MAGI-2-W4A8#how-to-run) each have 41 shards. Keep the index, config and shards together under `models/diffusion_models/magi2_w3a8/` or `models/diffusion_models/magi2_w4a8/`. Use the [Q3 graph](benchmarks/rtx-5090-single/q3/workflow.json) or [Q4 graph](benchmarks/rtx-5090-single/q4/workflow.json).
 
 ## Companion models
 
