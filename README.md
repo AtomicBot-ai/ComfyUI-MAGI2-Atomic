@@ -1,24 +1,28 @@
 <img src="docs/logo.png" width="72" alt="Atomic Chat">
+<a name="atomic-magi-2-for-comfyui"></a>
 
-# Atomic MAGI-2 for ComfyUI
+# Run MAGI-2 482B locally in ComfyUI on a single NVIDIA GPU
 
-Generate video with stereo audio in ComfyUI. Atomic streams quantized weights from RAM and NVMe to an NVIDIA GPU. Our CUDA sampler groups tokens from four clips by expert so it can process them together on INT8 Tensor Cores. Attention stays separate for each clip.
+**ComfyUI-MAGI2-Atomic** streams quantized weights from RAM and NVMe. We ran the same Linux CUDA build on each GPU separately with **Q3 W3A8**, 640 × 352, 16 steps and no LoRA. Each clip lasts 5.2 seconds at 12.5 fps with 44.1 kHz stereo audio.
 
-[**Watch the four pairs**](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/Atomic-MAGI-2-Q3-comparison.mp4) · [Checkpoint access](#weights) · [Install](#install) · [12 GB setup](benchmarks/rtx-5070-q3/) · [RTX 5090 benchmarks](benchmarks/) · [Interactive viewer ZIP](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/Atomic-MAGI-2-viewer.zip)
+[**Install the node**](#install) · [Q3 files and checksums](https://huggingface.co/AtomicChat/MAGI-2-W3A8#how-to-run) · [12 GB workflow](benchmarks/rtx-5070-q3/workflow.json) · [Watch the 5070 result](https://raw.githubusercontent.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/main/benchmarks/rtx-5070-q3/red-panda.mp4)
+
+| GPU | Output | Time to MP4 | Peak GPU memory | Host RAM |
+|---|---|---:|---:|---|
+| [RTX 5070 12 GB](benchmarks/rtx-5070-q3/) | One clip | **11m 23s** | 7.80 GiB | 27.12 GB peak during the graph |
+| [RTX 5090 32 GB](https://huggingface.co/AtomicChat/MAGI-2-W3A8#same-q3-weights-same-rtx-5090) | Four clips in one batch | **6m 44s total** | 26.72 GiB | 178.8 GiB available |
+
+Both times include MP4 export and exclude downloads, compilation and ComfyUI startup.
+
+**RTX 5070 memory and storage.** Host RAM peaked at 46.63 GB during setup under a 91.67 GB limit. Both RAM peaks include file cache. Allow about 234 GB for the full Q3 file set, including companion models, plus working space on a fast NVMe drive. The denoiser read 3.11 TB over the 16 steps.
+
+**RTX 5090 batch.** The **4.83× speedup** applies only to the sampler, including initialization. [MAGI-2-ComfyUI](https://github.com/alisson-anjos/MAGI-2-ComfyUI/tree/1c3e9d2c3246bc332a4f85fb1e9d73ad475780c8) took **31m 12s** with its 3-bit fallback. Atomic took **6m 27s**. We ran each implementation once with the same four prompts, Q3 weights and RTX 5090. [Benchmark protocol](benchmarks/rtx-5090-q3/).
+
+[**Watch the four pairs**](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/Atomic-MAGI-2-Q3-comparison.mp4) · [Interactive viewer ZIP](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/Atomic-MAGI-2-viewer.zip) · [RTX 5090 benchmarks](benchmarks/) · [Checkpoint access](#weights)
 
 [![The same dragon prompt on MAGI-2-ComfyUI and Atomic. Q3 sampler times for four videos on one RTX 5090.](docs/benchmark.jpg)](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/Atomic-MAGI-2-Q3-comparison.mp4)
 
-**[One video on a 12 GB RTX 5070](benchmarks/rtx-5070-q3/)** in 11m 23s, with 7.80 GiB peak GPU memory. The graph used up to 27.12 GB of host RAM. Setup reached 46.63 GB including file cache. The host allowed more than 32 GB. [Single-clip workflow](benchmarks/rtx-5070-q3/workflow.json) · [Watch the result](https://raw.githubusercontent.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/main/benchmarks/rtx-5070-q3/red-panda.mp4).
-
-**Four videos on one RTX 5090 in 6m 44s** from prompts to MP4, with all 16 steps and no LoRA. Each clip lasts 5.2 seconds at 640 × 352, 12.5 fps with 44.1 kHz stereo. We used one 32 GB RTX 5090, 178.8 GiB of available system RAM and a fast NVMe drive.
-
-| Four prompts · same W3A8 checkpoint | [MAGI-2-ComfyUI](https://github.com/alisson-anjos/MAGI-2-ComfyUI/tree/1c3e9d2c3246bc332a4f85fb1e9d73ad475780c8) | Atomic |
-|---|---:|---:|
-| Sampler, including initialization | 31m 12s | **6m 27s** |
-| Peak observed GPU memory | 18.93 GiB | 26.72 GiB |
-| Prompts to MP4 | 31m 26s (stage sum) | **6m 44s** (wall clock) |
-
-The **4.83×** speedup applies to sampling in this single paired run. Upstream used its existing 3-bit fallback. Its total sums separate measurements of encoding, sampling, decoding and export. We timed the full Atomic graph continuously. [Inspect the method, timings and trade-offs](benchmarks/rtx-5090-q3/).
+Upstream used up to 18.93 GiB of GPU memory. We added its separate timings for encoding, sampling, decoding and export to get 31m 26s. We timed the Atomic graph continuously.
 
 > **Non-commercial use only under the [MAGI Model Community License](LICENSE).** Use by a for-profit entity including internal evaluation requires prior written authorization from Sand AI. Sections III–V and Annex 1 apply, including restrictions on redistribution, training other models and acceptable use. [Notice](NOTICE) · [Modifications](CHANGES.md)
 
@@ -41,17 +45,17 @@ python -B "$NODE/tests/check_nodes.py"
 
 Download **[Q2 E8P](https://huggingface.co/AtomicChat/MAGI-2-E8P-2bit#how-to-run)**, **[Q3 W3A8](https://huggingface.co/AtomicChat/MAGI-2-W3A8#how-to-run)** or **[Q4 W4A8](https://huggingface.co/AtomicChat/MAGI-2-W4A8#how-to-run)** from Hugging Face without signing in. The GitHub release includes the engine and workflows.
 
-| Weight format | Transformer on disk | Engine path | Measured runs |
+| Weight format | Transformer on disk | Engine path | One MP4 on RTX 5090 |
 |---|---:|---|---|
-| [Q3 · W3A8](https://huggingface.co/AtomicChat/MAGI-2-W3A8) | 214.73 GB | Native INT8 MoE | [1 MP4 in 2m 49s](benchmarks/rtx-5090-single/) · [4 in 6m 44s](benchmarks/rtx-5090-q3/) |
-| [Q4 · W4A8](https://huggingface.co/AtomicChat/MAGI-2-W4A8) | 274.98 GB | Native INT8 MoE or Triton | [1 MP4 in 3m 58s](benchmarks/rtx-5090-single/) |
-| [Q2 · QuIP# E8P](https://huggingface.co/AtomicChat/MAGI-2-E8P-2bit) | 137.27 GB | Native MMA or patched Triton | [1 MP4 in 2m 43s](benchmarks/rtx-5090-single/) |
+| [Q3 · W3A8](https://huggingface.co/AtomicChat/MAGI-2-W3A8) | 214.73 GB | Native INT8 MoE | [2m 49s](benchmarks/rtx-5090-single/) |
+| [Q4 · W4A8](https://huggingface.co/AtomicChat/MAGI-2-W4A8) | 274.98 GB | Native INT8 MoE or Triton | [3m 58s](benchmarks/rtx-5090-single/) |
+| [Q2 · QuIP# E8P](https://huggingface.co/AtomicChat/MAGI-2-E8P-2bit) | 137.27 GB | Native MMA or patched Triton | [2m 43s](benchmarks/rtx-5090-single/) |
 
-The older runs used different systems and software. Only the headline Q3 comparison holds the checkpoint and machine fixed across the two engines. [Earlier measurements](benchmarks/previous-runs/) · [Q4 graph](examples/Q4_16step_INT8_MoE.json) · [Q2 E8P graph](examples/Q2_16step_E8P_fused.json). E8P and QTIP have different layouts. The native Q2 path reads E8P.
-
-**One prompt on the same RTX 5090.** Q2 **2m 43s** · Q3 **2m 49s** · Q4 **3m 58s**. All three runs used the same text embeddings and initial noise. Q2 uses E8P with BF16 MMA. Q3 and Q4 use INT8 MoE. These are single runs. [Video comparison](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/MAGI-2-RTX-5090-Q2-Q3-Q4.mp4) · [Interactive ZIP](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/MAGI-2-RTX-5090-Q2-Q3-Q4-viewer.zip) · [Protocol and metrics](benchmarks/rtx-5090-single/).
+**Single-clip test.** We ran each checkpoint once on the same RTX 5090 with identical text embeddings and initial noise. Q2 used E8P with BF16 MMA. Q3 and Q4 used INT8 MoE. [Video comparison](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/MAGI-2-RTX-5090-Q2-Q3-Q4.mp4) · [Interactive ZIP](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/MAGI-2-RTX-5090-Q2-Q3-Q4-viewer.zip) · [Protocol and metrics](benchmarks/rtx-5090-single/).
 
 **[Quality across all 195 frames](benchmarks/rtx-5090-quality/)** · At native size, mean MUSIQ was **56.41 for Q2, 63.36 for Q3 and 63.60 for Q4**. At a 512 px long edge, the Q3–Q4 gap grew from 0.24 to 2.07 points. One prompt cannot establish equal quality. [Download the interactive charts with all three videos](https://github.com/AtomicBot-ai/ComfyUI-MAGI2-Atomic/releases/download/v0.1.0/MAGI-2-RTX-5090-quality.html).
+
+[Earlier measurements](benchmarks/previous-runs/) used different systems and software. Only the [four-prompt Q3 comparison](benchmarks/rtx-5090-q3/) holds the checkpoint and machine fixed across the two engines. [Q4 graph](examples/Q4_16step_INT8_MoE.json) · [Q2 E8P graph](examples/Q2_16step_E8P_fused.json). E8P and QTIP have different layouts. The native Q2 path reads E8P.
 
 Use the download and checksum instructions for your checkpoint. Keep the 672-byte `audio_latent_stats.safetensors` file directly under `models/diffusion_models/`. Reserve additional space for the companion models, temporary files and outputs.
 
@@ -97,12 +101,12 @@ The server returns a prompt ID. Find the videos in `output/video/Atomic/` when t
 
 ## Inside the sampler
 
-- [Token grouping](native/batched.cuh) combines work for the same expert across prompts.
+- The CUDA sampler [groups tokens by expert](native/batched.cuh) across clips to process them together on INT8 Tensor Cores. Attention stays separate for each clip.
 - [Expert kernels](native/experts.cu) unpack W3A8 to INT8. [Tensor Core operations](native/mma.cuh) use per-row activation scales.
 - [Weight transfers](native/transfers.hpp) overlap reads from NVMe and host memory with computation.
 - [The denoiser](native/denoise.cpp) runs as a native process. The ComfyUI nodes handle text encoding, orchestration, decoding and export.
 
-Use the [two-step probe](examples/Q3_probe_INT8_MoE.json) for kernel work. Keep the schedule at 16 steps. This probe stops early and produces timing data. The measured speedup covers the full Q3 batch only. Other formats in [examples](examples/) are experimental.
+Use the [two-step probe](examples/Q3_probe_INT8_MoE.json) for kernel work. Keep the schedule at 16 steps. This probe stops early and produces timing data. We measured the sampler speedup over all 16 steps of the four-prompt Q3 batch. Other formats in [examples](examples/) are experimental.
 
 ## Credits
 
