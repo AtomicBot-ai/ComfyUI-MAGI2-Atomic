@@ -7,7 +7,7 @@ from collections import Counter
 import torch
 import triton
 import triton.language as tl
-from triton.language.extra.cuda import libdevice
+from triton.language.extra import libdevice
 
 from . import trace, moe_binary, fast_rotation
 
