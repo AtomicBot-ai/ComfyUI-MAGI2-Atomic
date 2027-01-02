@@ -12,6 +12,7 @@ using U=unsigned char;
 #include "mma.cuh"
 #include <cstdlib>
 #include <cstring>
+
 namespace wm=nvcuda::wmma;
 
 template<int K,int Bits> __global__ void decode_weight(const U* q,const U* sr,const float* sc,
@@ -76,9 +77,9 @@ template<int K,int Bits,bool I8> __global__ void unpack8(const U* __restrict__ q
     if constexpr(I8)reinterpret_cast<uint2*>(dst)[i]=make_uint2(packed[0],packed[1]);
     else reinterpret_cast<uint4*>(dst)[i]=make_uint4(packed[0],packed[1],packed[2],packed[3]);
 }
-template<int K,int N> void unpack_bank(int bits,bool i8,const U* q,const U* sr,const float* sc,
+template<int K,int N> void unpack_bank(int physical,int bits,bool i8,const U* q,const U* sr,const float* sc,
                                     const float* cb,B* dst,const U* signs,cudaStream_t stream){
-    constexpr int grid=N*K/8;
+    const int grid=N*K/8*physical/256;
     if(i8){
         if(bits==3)unpack8<K,3,true><<<grid,256,0,stream>>>(q,sr,sc,cb,dst,nullptr);
         else unpack8<K,4,true><<<grid,256,0,stream>>>(q,sr,sc,cb,dst,nullptr);
@@ -188,40 +189,38 @@ __global__ void combine(const B* y,const int* inverse,const float* prob,B* out) 
     out[i]=__float2bfloat16_rn(sum);
 }
 
-extern "C" size_t atomic_workspace_for(int n,int bits) {
-    if(n<=0 || n>125000) return 0;
-    if(n>=4096)return batched::Layout(n,batched::use_int8(bits)).bytes;
+extern "C" size_t magi2_workspace_for(int n,int bits,int physical) {
+    if(n<=0 || n>125000 || (physical!=256 && physical!=38)) return 0;
+    if(n>=4096||physical==38)return batched::Layout(n,batched::use_int8(bits),physical).bytes;
     size_t m=(size_t(n)*8+15*256+15)/16*16;
     return (3ull*256*2048*512 + size_t(n)*512 + m*(512+2048+2048))*sizeof(B)
          + (256+1+m/16+m+size_t(n)*8)*sizeof(int);
 }
-
-// Keep the conservative workspace size for clients of the first ABI.
-extern "C" size_t atomic_workspace(int n){return atomic_workspace_for(n,0);}
 
 // Optional per-stage events for the offline magi-head profiler. Never set in inference.
 static thread_local cudaEvent_t* bench_events=nullptr;
 extern "C" void atomic_set_bench_events(cudaEvent_t* events){bench_events=events;}
 #define STAMP(i) do{ if(bench_events) CHECK(cudaEventRecord(bench_events[i],stream)); }while(0)
 #define CHECK(call) do{auto status=(call); if(status!=cudaSuccess)return int(status);}while(0)
-extern "C" int atomic_experts(int n,int bits, const B* x, const int64_t* ids,const float* prob,
+extern "C" int magi2_experts(int n,int bits,int physical, const B* x, const int64_t* ids,const float* prob,
         const U* qgu,const U* sgu,const float* cgu,const float* bgu,
         const U* qdn,const U* sdn,const float* cdn,const float* bdn,
         void* workspace,size_t bytes,B* out,cudaStream_t stream,const U* signs_gu,const U* signs_dn) {
-    size_t need=atomic_workspace_for(n,bits);
+    size_t need=magi2_workspace_for(n,bits,physical);
     if(!need||bytes<need||!workspace||!(bits==1||(bits==2&&signs_gu&&signs_dn)||bits==3||bits==4))return int(cudaErrorInvalidValue);
-    if(n>=4096){
+    if(n>=4096||physical==38){
         using namespace batched;
         bool manual=use_mma(),i8=use_int8(bits);
-        Layout layout(n,i8);
+        if(physical<256 && (bits!=3||!i8))return int(cudaErrorInvalidValue);
+        Layout layout(n,i8,physical);
         int tiles=layout.tiles,m=layout.m;
         B* gu=(B*)workspace;
-        B* rot=gu+256*4096*(i8?256:512);
+        B* rot=gu+layout.before_rot;
         B* sorted=rot+size_t(n)*512;
         B* hid=gu;
         B* mid=gu+layout.phase_a;
         B* down=mid;
-        B* output=down+256*512*(i8?1024:2048);
+        B* output=down+layout.before_output;
         B** addr=(B**)(mid+layout.phase_b);
         int* counts=(int*)(addr+tiles*3);
         int *total=counts+256, *table=total+1,*slots=table+tiles,*inverse=slots+m;
@@ -246,17 +245,17 @@ extern "C" int atomic_experts(int n,int bits, const B* x, const int64_t* ids,con
         if(i8)gather8<<<m/8,256,0,stream>>>((uint4*)rot8,slots,(uint4*)sorted,sgu8-n,sgu8);
         else gather_all<<<m/4,256,0,stream>>>((const uint4*)rot,slots,(uint4*)sorted);
         STAMP(3);
-        unpack_bank<512,4096>(bits,i8,qgu,sgu,cgu,bgu,gu,signs_gu,stream);
+        unpack_bank<512,4096>(physical,bits,i8,qgu,sgu,cgu,bgu,gu,signs_gu,stream);
         STAMP(4);
         if(i8)tensorcore::grouped_mma<512,4096,true><<<dim3(tiles,32),128,0,stream>>>(sorted,gu,table,total,mid,sgu8,cgu);
         else if(manual)tensorcore::grouped_mma<512,4096><<<dim3(tiles,32),128,0,stream>>>(sorted,gu,table,total,mid);
         else if(!gemm(table,tiles,sorted,gu,mid,addr,512,4096,stream))return int(cudaErrorLaunchFailure);
         STAMP(5);
-        if(i8)atomic_h256_int8<<<m,128,0,stream>>>((const uint2*)mid,(uint2*)hid,m*8,sdn8);
+        if(i8)atomic_h256_int8<<<m,128,0,stream>>>((const uint2*)mid,(uint2*)hid,m*8,sdn8,total);
         else if(manual)atomic_h256<<<m,128,0,stream>>>((const uint2*)mid,(uint2*)hid,m*8);
         else atomic_swiglu_h256<<<m,128,0,stream>>>((const uint2*)mid,(uint2*)hid,m*8);
         STAMP(6);
-        unpack_bank<2048,512>(bits,i8,qdn,sdn,cdn,bdn,down,signs_dn,stream);
+        unpack_bank<2048,512>(physical,bits,i8,qdn,sdn,cdn,bdn,down,signs_dn,stream);
         STAMP(7);
         if(i8)tensorcore::grouped_mma<2048,512,true><<<dim3(tiles,4),128,0,stream>>>(hid,down,table,total,output,sdn8,cdn);
         else if(manual)tensorcore::grouped_mma<2048,512><<<dim3(tiles,4),128,0,stream>>>(hid,down,table,total,output);
@@ -290,6 +289,17 @@ extern "C" int atomic_experts(int n,int bits, const B* x, const int64_t* ids,con
     grouped<false><<<dim3(tiles,8),128,0,stream>>>(hid,down,table,total,sorted);
     combine<<<2*n,256,0,stream>>>(sorted,inverse,prob,out);
     return int(cudaGetLastError());
+}
+
+// Preserve the full-bank ABI for magi-head and existing profilers.
+extern "C" size_t atomic_workspace_for(int n,int bits){return magi2_workspace_for(n,bits,256);}
+extern "C" size_t atomic_workspace(int n){return atomic_workspace_for(n,0);}
+extern "C" int atomic_experts(int n,int bits, const B* x, const int64_t* ids,const float* prob,
+        const U* qgu,const U* sgu,const float* cgu,const float* bgu,
+        const U* qdn,const U* sdn,const float* cdn,const float* bdn,
+        void* workspace,size_t bytes,B* out,cudaStream_t stream,const U* signs_gu,const U* signs_dn) {
+    return magi2_experts(n,bits,256,x,ids,prob,qgu,sgu,cgu,bgu,qdn,sdn,cdn,bdn,
+                         workspace,bytes,out,stream,signs_gu,signs_dn);
 }
 
 extern "C" int atomic_e8p(int k,int rows,const U* idx,const U* signs,const U* sr,const float* sc,

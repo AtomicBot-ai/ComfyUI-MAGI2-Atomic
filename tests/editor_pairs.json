@@ -1,0 +1,13 @@
+{
+  "Mini_Panda_T2V": "examples/Mini_38E_8step.json",
+  "Mini_Fern_T2V": "examples/mini/fern.json",
+  "Mini_Surf_T2V": "examples/mini/surf.json",
+  "Mini_Skater_I2V_10step": "examples/i2v/mini-skater-10.json",
+  "Mini_Skater_I2V_16step": "examples/i2v/mini-skater-16.json",
+  "Q3_Skater_I2V": "examples/i2v/q3-skater.json",
+  "Mini_Surf_I2V": "examples/i2v/mini-surf.json",
+  "Q3_12GB_T2V": "benchmarks/rtx-5070-q3/workflow.json",
+  "Q2_Labrador_T2V": "benchmarks/rtx-5090-single/q2/workflow.json",
+  "Q3_Labrador_T2V": "benchmarks/rtx-5090-single/q3/workflow.json",
+  "Q4_Labrador_T2V": "benchmarks/rtx-5090-single/q4/workflow.json"
+}

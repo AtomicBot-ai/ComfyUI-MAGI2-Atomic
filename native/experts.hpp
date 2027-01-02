@@ -5,6 +5,7 @@
 #include <c10/cuda/CUDAException.h>
 #endif
 #include <chrono>
+#include "router.hpp"
 struct Bank {
     T q,rel,scale,book,signs;
     int bits()const {
@@ -66,13 +67,19 @@ struct Pair {
 static Pair head_slice(const Layer& layer,int a){
     auto one=[&](string name){
         auto prefix=layer.prefix+"mlp.moe_mlp."+name+".";
-        int e=layer.s.E;
-        auto get=[&](string k){return layer.model.get(prefix+k).narrow(0,a*e,e);};
+        int e=layer.model.config.value("atomic_packed_experts",layer.s.E);
+        auto get=[&](string k){
+            auto field=layer.model.get(prefix+k);
+            require(field.size(0)==layer.s.A*e,"incorrect physical expert count in "+prefix+k);
+            return field.narrow(0,a*e,e);
+        };
         bool e8=layer.model.has(prefix+"weight_idx");
         Bank b{get(e8?"weight_idx":"weight"),get("weight_s_rel"),get("weight_s_channel"),
                layer.model.get(prefix+(e8?"weight_codebook_e8p":"weight_codebook")),e8?get("weight_signs"):T()};
         bool gu=name=="W_gate_up";
         b.validate(e,gu?2*layer.s.F:layer.s.K,gu?layer.s.K:layer.s.F);
+        require(e!=38 || (b.bits()==3 && (b.q.scalar_type()==at::kChar || b.q.scalar_type()==at::kByte)
+                && b.rel.scalar_type()==at::kFloat8_e4m3fn),"Mini requires W3A8 expert banks");
         return b;
     };
     auto p=Pair{one("W_gate_up"),one("W_down")};
@@ -80,6 +87,7 @@ static Pair head_slice(const Layer& layer,int a){
     return p;
 }
 struct Stager {
+    std::unique_ptr<Select38> router;
     // One active input and one look-ahead. Store a full head for every clip in this batch.
     at::Device dev;
     size_t gpu_limit,host_limit;
@@ -181,11 +189,11 @@ struct Stager {
 #ifdef ATOMIC_CUDA
         if(dev.is_cuda()){
             require(s.K==512&&s.E==256&&s.F==2048&&n<=125000,"invalid CUDA head shape");
-            i64 bytes=atomic_workspace_for(n,p.gu.bits());
+            i64 bytes=magi2_workspace_for(n,p.gu.bits(),int(p.gu.q.size(0)));
             if(!scratch.defined()||scratch.numel()<bytes)scratch=at::empty({bytes},x.options().dtype(at::kByte));
             auto stream=c10::cuda::getCurrentCUDAStream(dev.index()).stream();
             const auto& d=p.ticket.device.fields;
-            int rc=atomic_experts(n,p.gu.bits(),x.data_ptr(),ids.data_ptr(),prob.data_ptr(),
+            int rc=magi2_experts(n,p.gu.bits(),int(p.gu.q.size(0)),x.data_ptr(),ids.data_ptr(),prob.data_ptr(),
                   d[0],d[1],d[2],d[3],d[4],d[5],d[6],d[7],
                   scratch.data_ptr(),scratch.nbytes(),y.data_ptr(),stream,d[8],d[9]);
             require(rc==0,"native expert kernel failed: "+string(cudaGetErrorString((cudaError_t)rc)));
@@ -194,7 +202,7 @@ struct Stager {
 #endif
         auto xr=rotate(x,l.h);
         auto all=at::empty({n*8,s.K},x.options());
-        for(int e=0;e<s.E;e++){
+        for(int e=0;e<p.gu.q.size(0);e++){
             auto flat=at::nonzero(ids.reshape({-1})==e).flatten();
             if(flat.numel()==0)continue;
             auto tokens=at::floor_divide(flat,8);
@@ -207,15 +215,28 @@ struct Stager {
     T routed(Layer& l,const vector<T>& heads,std::future<Pair> pending) {
         const auto& s=l.s;
         auto x=at::cat(heads,0).view({-1,s.A,s.K}).transpose(0,1).contiguous();
-        auto gate=l.get("mlp.moe_mlp.router.weight").view({s.A,s.E,s.K});
-        auto bias=l.get("mlp.moe_mlp.router.expert_bias").view({s.A,1,s.E});
+        int index=l.layer_id-2;
+        T gate,bias;
+        if(router){
+            if(!router->ready(index)){
+                router->prepare(index,l.model.get(l.prefix+"mlp.moe_mlp.router.weight"),
+                    l.model.get(l.prefix+"mlp.moe_mlp.router.expert_bias"));
+            }
+        }else{
+            gate=l.get("mlp.moe_mlp.router.weight").view({s.A,s.E,s.K});
+            bias=l.get("mlp.moe_mlp.router.expert_bias").view({s.A,1,s.E});
+        }
         if(!pending.valid())pending=next(l,0);
-        // Keep only one head's FP32 score matrix live at a time.
         for(int a=0;a<s.A;++a){
-            auto probs=at::sigmoid(at::mm(x[a].to(F32),gate[a].t()));
-            auto ids=std::get<1>((probs+bias[a]).topk(8,-1,true,true)).contiguous();
-            auto selected=probs.gather(1,ids);
-            auto pr=(selected/selected.sum(1,true).clamp_min(1e-12)*5.16).contiguous();
+            T ids,pr;
+            if(router){
+                std::tie(ids,pr)=router->route(index,a,x[a]);
+            }else{
+                auto probs=at::sigmoid(at::mm(x[a].to(F32),gate[a].t()));
+                ids=std::get<1>((probs+bias[a]).topk(8,-1,true,true)).contiguous();
+                auto selected=probs.gather(1,ids);
+                pr=(selected/selected.sum(1,true).clamp_min(1e-12)*5.16).contiguous();
+            }
 #ifdef ATOMIC_CUDA
             if(profile){times.emplace_back();stamp(times.back().a);}
 #endif

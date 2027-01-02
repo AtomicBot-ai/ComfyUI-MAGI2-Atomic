@@ -1,0 +1,388 @@
+{
+  "last_node_id": 6,
+  "last_link_id": 7,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "AtomicMagi2Encode",
+      "pos": [
+        110,
+        234
+      ],
+      "size": [
+        336,
+        374
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "conditioning",
+          "type": "ATOMIC_MAGI_COND",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AtomicMagi2Encode"
+      },
+      "widgets_values": [
+        "auto",
+        "Live action. With the ocean to his left, this joyful silver-haired skater rolls quickly along a flat, smooth concrete path on his red-wheeled skateboard. A low stabilized tracking camera glides backwards at his speed, keeping his whole body and skateboard centered and the same size throughout the take. His red canvas shoes stay planted on the deck. His knees flex as he leans into one smooth sweeping carve. His windblown white hair and the fabric of his dark T-shirt with the small orange lightning bolt ripple in the breeze. He beams at the camera and keeps the same rock-on gesture with his raised right hand, index and pinky clearly visible against the blue sky. Long shadows glide across the pavement, distant palm trees along the promenade, sparkling blue ocean, warm side light. Crisp detailed face, lively motion, one continuous shot. Quiet natural sound of skateboard wheels humming steadily on concrete and soft sea breeze. No music, no voice.",
+        true
+      ],
+      "color": "#183049",
+      "bgcolor": "#233c53",
+      "title": "01   Encode prompt"
+    },
+    {
+      "id": 2,
+      "type": "AtomicMagi2Sampler",
+      "pos": [
+        513,
+        234
+      ],
+      "size": [
+        380,
+        419
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "conditioning",
+          "type": "ATOMIC_MAGI_COND",
+          "link": 1
+        },
+        {
+          "name": "first_frame",
+          "type": "IMAGE",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "samples",
+          "type": "ATOMIC_MAGI_LATENTS",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "report_json",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AtomicMagi2Sampler"
+      },
+      "widgets_values": [
+        "magi2_w3a8",
+        "Native / INT8 MoE (Q3, Q4)",
+        352,
+        640,
+        12.5,
+        5.0,
+        16,
+        2027,
+        "fixed",
+        -1,
+        -1,
+        "Off",
+        1.0,
+        0
+      ],
+      "color": "#153d37",
+      "bgcolor": "#214840",
+      "title": "02   Sample · Q3"
+    },
+    {
+      "id": 3,
+      "type": "AtomicMagi2Decode",
+      "pos": [
+        960,
+        234
+      ],
+      "size": [
+        312,
+        177
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "ATOMIC_MAGI_LATENTS",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            4
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "links": [
+            5
+          ],
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AtomicMagi2Decode"
+      },
+      "widgets_values": [
+        "turbo_vae",
+        "ear_vae",
+        0
+      ],
+      "color": "#183049",
+      "bgcolor": "#233c53",
+      "title": "03   Decode video + audio"
+    },
+    {
+      "id": 4,
+      "type": "CreateVideo",
+      "pos": [
+        1342,
+        234
+      ],
+      "size": [
+        308,
+        194
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 4
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "link": 5,
+          "widget": {
+            "name": "fps"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            6
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CreateVideo"
+      },
+      "widgets_values": [
+        12.5,
+        "auto",
+        "sRGB"
+      ],
+      "color": "#252836",
+      "bgcolor": "#303443",
+      "title": "04   Create video"
+    },
+    {
+      "id": 5,
+      "type": "SaveVideo",
+      "pos": [
+        1342,
+        527
+      ],
+      "size": [
+        308,
+        204
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "video/Atomic/Q3_skater",
+        "mp4",
+        "auto"
+      ],
+      "color": "#153d37",
+      "bgcolor": "#214840",
+      "title": "05   Save MP4"
+    },
+    {
+      "id": 6,
+      "type": "LoadImage",
+      "pos": [
+        110,
+        697
+      ],
+      "size": [
+        336,
+        328
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            7
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "Opening frame",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "rock-on.png",
+        "image"
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "ATOMIC_MAGI_COND"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "ATOMIC_MAGI_LATENTS"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      3,
+      1,
+      4,
+      1,
+      "AUDIO"
+    ],
+    [
+      5,
+      3,
+      2,
+      4,
+      2,
+      "FLOAT"
+    ],
+    [
+      6,
+      4,
+      0,
+      5,
+      0,
+      "VIDEO"
+    ],
+    [
+      7,
+      6,
+      0,
+      2,
+      1,
+      "IMAGE"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Atomic Chat    /    Q3    /    Skateboard    /    Image to video",
+      "bounding": [
+        85,
+        114,
+        1593,
+        949
+      ],
+      "color": "#65c6b7",
+      "font_size": 25,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.69,
+      "offset": [
+        25,
+        28
+      ]
+    }
+  },
+  "version": 0.4
+}

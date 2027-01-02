@@ -1,4 +1,4 @@
-"""Verify the bundled RTX 5090 measurement files locally. Python 3.9+, no model required."""
+"""Verify the bundled benchmark evidence locally. Python 3.9+, no model required."""
 from pathlib import Path
 import csv
 import hashlib
@@ -166,6 +166,9 @@ def compare_quality():
 
 
 if __name__ == "__main__":
+    from verify_mini import verify_mini
+
     compare_engines()
     compare_checkpoints()
     compare_quality()
+    verify_mini()

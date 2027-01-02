@@ -1,0 +1,33 @@
+{
+  "1": {
+    "class_type": "AtomicMagi2Encode",
+    "inputs": {
+      "prompts": "A rain-soaked neon alley at night: a tiny red panda in a yellow raincoat splashes through puddles, shakes water from its fur, and looks straight into the camera. Close handheld 35mm shot, neon reflections on wet asphalt, heavy rain patter and tiny footsteps. No speech or music.",
+      "text_encoder": "auto",
+      "standalone_w4a8": true
+    }
+  },
+  "2": {
+    "class_type": "AtomicMagi2Probe",
+    "inputs": {
+      "conditioning": [
+        "1",
+        0
+      ],
+      "model": "magi2_w3a8_38e",
+      "engine": "Native / INT8 MoE (Q3, Q4)",
+      "width": 640,
+      "height": 352,
+      "fps": 12.5,
+      "seconds": 5.0,
+      "steps": 8,
+      "seed": 42,
+      "ram_cache_gib": 24,
+      "vram_cache_gib": 20,
+      "lora": "Off",
+      "strength": 1.0,
+      "pinned_cache_gib": 16,
+      "probe_steps": 2
+    }
+  }
+}

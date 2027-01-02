@@ -2,6 +2,7 @@
 // Adapted from the Sand AI inference implementation and alisson-anjos's streaming backend.
 // Copyright © 2026 SANDAI PTE. LIMITED. All rights reserved. See ../LICENSE and ../NOTICE.
 #include "experts.hpp"
+#include "step_lora.hpp"
 #include <chrono>
 #include <iomanip>
 #include <cstring>
@@ -39,7 +40,7 @@ struct Clip {
     string initial_v,initial_a;
     int t,h,w,a,v;
     vector<i64> sizes;
-    T text,video,audio,features,state;
+    T text,video,audio,features,state,first;
     Clip(const Shape& s,at::Device d,T embed,int width,int height,double fps,double seconds,uint64_t seed) {
         h=height/16;w=width/16;
         int tail=fps==25.;
@@ -80,22 +81,27 @@ struct Clip {
         project("video",video.flatten(1).t());project("audio",audio);project("text",text);
         auto timestamps=at::zeros({x.size(0)},video.options());
         timestamps.narrow(0,0,v).fill_(tv);timestamps.narrow(0,v,a).fill_(ta);
+        if(first.defined())timestamps.narrow(0,0,h*w).zero_();
         auto freqs=at::exp(-std::log(10000.)*at::arange(32,video.options())/32.);
         auto arg=timestamps.unsqueeze(1)*1000.f*freqs;
         x.narrow(1,0,64).copy_(at::cat({arg.cos(),arg.sin()},1));
         state=x.view({-1,4,s.C});
     }
-    void advance(const std::map<string,T>& adapters,float dv,float da){
+    void advance(const std::map<string,T>& adapters,float dv,float da,const StepLoRA& lora,int step){
         auto project=[&](string name,int begin,int n) {
             auto weight=adapters.at("post_adapter.final_linear_"+name+".weight");
             auto y=at::empty({n,weight.size(0)},video.options());
             for(int j=0;j<n;j+=2048){
                 int len=std::min(2048,n-j);
-                y.narrow(0,j,len).copy_(at::mm(rms_base(state.narrow(0,j+begin,len).flatten(1)),weight.t()));
+                auto features=rms_base(state.narrow(0,j+begin,len).flatten(1));
+                auto dest=y.narrow(0,j,len);
+                dest.copy_(at::mm(features,weight.t()));
+                if(name=="video")lora.apply(step,features,dest);
             }
             return y;
         };
         video=video-project("video",0,v).t().reshape_as(video)*dv;
+        if(first.defined())video.narrow(1,0,1).copy_(first);
         audio=audio-project("audio",v,a)*da;
         state=T();
     }
@@ -146,7 +152,10 @@ int main(int argc,char** argv)try{
         require(limit==1||limit==2,"probes only support the first one or two steps");
         argc-=2;
     }
-    if(argc!=12 && argc!=14){std::cerr<<"magi-denoise MODEL_FILE_OR_DIR CONDITIONING.safetensors OUTPUT.safetensors WIDTH HEIGHT FPS SECONDS STEPS SEED VRAM_CACHE_GiB RAM_CACHE_GiB [LORA.safetensors STRENGTH] [--probe-steps 1|2]\n";return 2;}
+    // Older executables reject this extra argument before touching packed weights.
+    bool expect_mini=argc>1 && string(argv[argc-1])=="--mini-38e";
+    if(expect_mini)--argc;
+    if(argc!=12 && argc!=14 && argc!=15){std::cerr<<"magi-denoise MODEL_FILE_OR_DIR CONDITIONING.safetensors OUTPUT.safetensors WIDTH HEIGHT FPS SECONDS STEPS SEED VRAM_CACHE_GiB RAM_CACHE_GiB [LORA.safetensors STRENGTH | --step-lora FILE STRENGTH] [--mini-38e] [--probe-steps 1|2]\n";return 2;}
     int w=std::stoi(argv[4]),h=std::stoi(argv[5]),steps=std::stoi(argv[8]);
     double fps=std::stod(argv[6]),dur=std::stod(argv[7]),gpu=std::stod(argv[10]),ram=std::stod(argv[11]);
     uint64_t seed=std::stoull(argv[9]);
@@ -165,6 +174,17 @@ int main(int argc,char** argv)try{
 #endif
     Model model(argv[1]);Shape s(model.config);
     if(dev.is_cpu())require(s.C<=1024,"CPU reference is for compact fixtures only");
+    int physical=model.config.value("atomic_packed_experts",s.E);
+    require(physical==s.E||physical==38,"unsupported physical bank size");
+    bool packed=physical==38;
+    require(!expect_mini || packed,"Mini requires a W3A8-38E checkpoint");
+    if(packed){
+        for(auto key:{"ATOMIC_H256","ATOMIC_INT8_EXPERTS","ATOMIC_NORM","ATOMIC_PROJ","ATOMIC_RMS","ATOMIC_ROPE","ATOMIC_STRIPE"})
+            setenv(key,"1",0);
+        require(std::string(std::getenv("ATOMIC_INT8_EXPERTS"))=="1" && std::getenv("ATOMIC_GEMM") &&
+                string(std::getenv("ATOMIC_GEMM"))=="mma","select38 requires INT8 MMA");
+    }
+    StepLoRA step_lora;
     Adapter adapter;
     if(argc==14)adapter.load(argv[12],dev,std::stod(argv[13]));
     Mapping source(argv[2]);
@@ -174,16 +194,41 @@ int main(int argc,char** argv)try{
     for(int i=0;i<16&&source.meta.contains(std::to_string(i));i++)
         clips.emplace_back(s,dev,source.tensor(std::to_string(i)),w,h,fps,dur,seed+i);
     require(!clips.empty()&&clips.size()+source.meta.contains("__metadata__")==source.meta.size(),"conditioning keys must be contiguous from 0");
+    if(const char* path=std::getenv("ATOMIC_I2V_LATENT")){
+        require(clips.size()==1,"An opening frame requires a single prompt");
+        Mapping image(path);
+        auto& c=clips[0];
+        auto frame=image.tensor("latent");
+        require(frame.sizes()==c.video.narrow(1,0,1).sizes() && at::isfinite(frame).all().item<bool>(),"Invalid opening frame");
+        c.first=frame.to(c.video.options()).clone();
+        c.video.narrow(1,0,1).copy_(c.first);
+        report({{"event","first_frame"},{"tokens",c.h*c.w}});
+    }
     vector<string> hashes;
     for(auto& c:clips){hashes.push_back(c.initial_v);hashes.push_back(c.initial_a);}
     report({{"event","initial_noise"},{"sha256",hashes}});
     auto had=hadamard(dev);
     Stager store(dev,size_t(gpu*1073741824.),size_t(ram*1073741824.));
-    auto schedule=at::linspace(1.,0.,steps+1,F32);
+    bool narrow=false;
+    if(packed){
+        string mode=std::getenv("ATOMIC_MAGI2_ROUTER")?std::getenv("ATOMIC_MAGI2_ROUTER"):"reference";
+        require(mode=="compact"||mode=="reference","unknown router");
+        narrow=mode=="compact";
+        store.router=std::make_unique<Select38>(argv[1],model.config,dev,narrow);
+    }
+    // Keep the original scheduler for full checkpoints and generic adapters.
+    bool mini_schedule=packed && argc!=14;
+    auto schedule=mini_schedule?StepLoRA::schedule(steps):at::linspace(1.,0.,steps+1,F32);
+    if(argc==15){
+        require(packed&&string(argv[12])=="--step-lora","expected --step-lora with a 38E model");
+        step_lora.load(steps,argv[13],dev,std::stod(argv[14]));
+    }
     auto shift=[&](float a){return a*schedule/(1+(a-1)*schedule);};
     auto vt=shift(7),atime=shift(3);
     sync_device();
-    report({{"event","start"},{"clips",clips.size()},{"layers",s.L},{"lora_modules",adapter.pairs.size()},{"steps",steps},{"init_s",now()-begin}});
+    report({{"event","start"},{"clips",clips.size()},{"layers",s.L},{"step_lora_pairs",step_lora.count()},
+            {"physical",physical},{"compact_router",narrow},{"mini_six_step_mesh",mini_schedule && steps==6},
+            {"lora_modules",adapter.pairs.size()},{"steps",steps},{"init_s",now()-begin}});
     if(limit)report({{"event","probe_start"},{"limit",limit},{"schedule_steps",steps}});
     for(int i=0;i<(limit?std::min(limit,steps):steps);i++){
         sections.begin(limit>0);
@@ -198,7 +243,7 @@ int main(int argc,char** argv)try{
             if(i==0 && (j<3 || (j+1)%10==0))
                 report({{"event","submitted_layer"},{"layer",j+1},{"wall_s",now()-start}});
         }
-        for(auto& c:clips)c.advance(adapters,tv-vt[i+1].item<float>(),ta-atime[i+1].item<float>());
+        for(auto& c:clips)c.advance(adapters,tv-vt[i+1].item<float>(),ta-atime[i+1].item<float>(),step_lora,i);
         sync_device();
         report({{"event","step"},{"step",i+1},{"seconds",now()-start},{"read_bytes",disk_bytes()-r0},
                 {"gpu_heads",store.gpu_heads()},{"ram_heads",store.ram_heads()},{"profile",store.stats()},{"sections",sections.read()}});

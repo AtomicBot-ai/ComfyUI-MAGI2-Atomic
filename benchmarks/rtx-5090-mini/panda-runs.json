@@ -1,0 +1,680 @@
+[
+  {
+    "events": [
+      {
+        "clips": 1,
+        "compact_router": false,
+        "event": "start",
+        "init_s": 0.16802591899977415,
+        "layers": 40,
+        "lora_modules": 0,
+        "mini_six_step_mesh": false,
+        "physical": 38,
+        "step_lora_pairs": 0,
+        "steps": 8,
+        "used_gib": 1.74078369140625
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 1,
+        "used_gib": 7.31500244140625,
+        "wall_s": 4.506460349999543
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 2,
+        "used_gib": 7.31500244140625,
+        "wall_s": 4.622479761001159
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 3,
+        "used_gib": 26.38531494140625,
+        "wall_s": 8.37682335000136
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 10,
+        "used_gib": 26.38922119140625,
+        "wall_s": 9.595962773000792
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 20,
+        "used_gib": 26.39312744140625,
+        "wall_s": 11.40058837000106
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 30,
+        "used_gib": 26.39898681640625,
+        "wall_s": 13.260653973000444
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 40,
+        "used_gib": 26.90484619140625,
+        "wall_s": 15.009611599998607
+      },
+      {
+        "event": "step",
+        "gpu_heads": 384,
+        "profile": {
+          "cpu_future_wait_s": 1.8449103770000008,
+          "cuda_experts_s": 1.8880625593662261,
+          "cuda_wait_s": 0.9955079680627387,
+          "direct_io_bytes": 30526930944,
+          "host_to_device_bytes": 30550523904,
+          "pinned_heads": 192,
+          "timed_heads": 576
+        },
+        "ram_heads": 192,
+        "read_bytes": 30557691904,
+        "seconds": 15.02286722899953,
+        "sections": {},
+        "step": 1,
+        "used_gib": 26.90484619140625
+      },
+      {
+        "event": "step",
+        "gpu_heads": 384,
+        "profile": {
+          "cpu_future_wait_s": 1.7138615999999982,
+          "cuda_experts_s": 1.8947799673080445,
+          "cuda_wait_s": 0.0010479679972631858,
+          "direct_io_bytes": 0,
+          "host_to_device_bytes": 10183507968,
+          "pinned_heads": 192,
+          "timed_heads": 576
+        },
+        "ram_heads": 192,
+        "read_bytes": 0,
+        "seconds": 5.920904853999673,
+        "sections": {},
+        "step": 2,
+        "used_gib": 26.90484619140625
+      },
+      {
+        "event": "step",
+        "gpu_heads": 384,
+        "profile": {
+          "cpu_future_wait_s": 1.7501646129999993,
+          "direct_io_bytes": 0,
+          "host_to_device_bytes": 10183507968,
+          "pinned_heads": 192
+        },
+        "ram_heads": 192,
+        "read_bytes": 0,
+        "seconds": 5.9805561210014275,
+        "sections": {},
+        "step": 3,
+        "used_gib": 26.90484619140625
+      },
+      {
+        "event": "step",
+        "gpu_heads": 384,
+        "profile": {
+          "cpu_future_wait_s": 1.7688942170000004,
+          "direct_io_bytes": 0,
+          "host_to_device_bytes": 10183507968,
+          "pinned_heads": 192
+        },
+        "ram_heads": 192,
+        "read_bytes": 0,
+        "seconds": 6.02553531599915,
+        "sections": {},
+        "step": 4,
+        "used_gib": 26.90484619140625
+      },
+      {
+        "event": "step",
+        "gpu_heads": 384,
+        "profile": {
+          "cpu_future_wait_s": 1.7837148019999998,
+          "direct_io_bytes": 0,
+          "host_to_device_bytes": 10183507968,
+          "pinned_heads": 192
+        },
+        "ram_heads": 192,
+        "read_bytes": 0,
+        "seconds": 6.059700390000216,
+        "sections": {},
+        "step": 5,
+        "used_gib": 26.90484619140625
+      },
+      {
+        "event": "step",
+        "gpu_heads": 384,
+        "profile": {
+          "cpu_future_wait_s": 1.7922681820000002,
+          "direct_io_bytes": 0,
+          "host_to_device_bytes": 10183507968,
+          "pinned_heads": 192
+        },
+        "ram_heads": 192,
+        "read_bytes": 0,
+        "seconds": 6.087174033000338,
+        "sections": {},
+        "step": 6,
+        "used_gib": 26.90484619140625
+      },
+      {
+        "event": "step",
+        "gpu_heads": 384,
+        "profile": {
+          "cpu_future_wait_s": 1.8012755269999994,
+          "direct_io_bytes": 0,
+          "host_to_device_bytes": 10183507968,
+          "pinned_heads": 192
+        },
+        "ram_heads": 192,
+        "read_bytes": 0,
+        "seconds": 6.111302195000462,
+        "sections": {},
+        "step": 7,
+        "used_gib": 26.90484619140625
+      },
+      {
+        "event": "step",
+        "gpu_heads": 384,
+        "profile": {
+          "cpu_future_wait_s": 1.8116882310000002,
+          "direct_io_bytes": 0,
+          "host_to_device_bytes": 10183507968,
+          "pinned_heads": 192
+        },
+        "ram_heads": 192,
+        "read_bytes": 0,
+        "seconds": 6.134398892001627,
+        "sections": {},
+        "step": 8,
+        "used_gib": 26.90484619140625
+      },
+      {
+        "event": "done",
+        "total_s": 57.5232302229997,
+        "used_gib": 26.90484619140625
+      }
+    ],
+    "wall": 87.01,
+    "tag": "plain",
+    "steps": 8,
+    "adapter": 0,
+    "duration": 57.5232302229997,
+    "used": 26.90484619140625,
+    "file": "Mini_38E_panda_8step.mp4",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 640,
+        "height": 352,
+        "duration": "5.200000",
+        "nb_frames": "65"
+      },
+      {
+        "codec_name": "aac",
+        "sample_rate": "44100",
+        "channels": 2,
+        "duration": "5.200000",
+        "nb_frames": "225"
+      }
+    ]
+  },
+  {
+    "events": [
+      {
+        "clips": 1,
+        "compact_router": false,
+        "event": "start",
+        "init_s": 0.1979087760009861,
+        "layers": 40,
+        "lora_modules": 0,
+        "mini_six_step_mesh": false,
+        "physical": 38,
+        "step_lora_pairs": 0,
+        "steps": 8,
+        "used_gib": 1.98297119140625
+      },
+      {
+        "event": "probe_start",
+        "limit": 2,
+        "schedule_steps": 8,
+        "used_gib": 1.98297119140625
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 1,
+        "used_gib": 7.55718994140625,
+        "wall_s": 0.3295427650009515
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 2,
+        "used_gib": 7.55718994140625,
+        "wall_s": 0.447374232000584
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 3,
+        "used_gib": 26.62750244140625,
+        "wall_s": 0.7461674869991839
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 10,
+        "used_gib": 26.63140869140625,
+        "wall_s": 1.9937875130017346
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 20,
+        "used_gib": 27.31634521484375,
+        "wall_s": 3.8557170099993527
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 30,
+        "used_gib": 26.6412353515625,
+        "wall_s": 5.7469359319984505
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 40,
+        "used_gib": 27.1470947265625,
+        "wall_s": 7.5168607240011625
+      },
+      {
+        "event": "step",
+        "gpu_heads": 384,
+        "profile": {
+          "cpu_future_wait_s": 2.01982726,
+          "cuda_experts_s": 1.8272605736255645,
+          "cuda_wait_s": 1.1590971806386952,
+          "direct_io_bytes": 30526930944,
+          "host_to_device_bytes": 30550523904,
+          "pinned_heads": 192,
+          "timed_heads": 576
+        },
+        "ram_heads": 192,
+        "read_bytes": 30541086720,
+        "seconds": 7.529975464000017,
+        "sections": {
+          "attn_finish": 0.3127522220611572,
+          "attn_pre": 0.18695331263542173,
+          "dense_mlp": 0.2306332765314728,
+          "flash_sinks": 1.5221475791931154,
+          "merge_and_shared": 0.7109670791625975,
+          "other": 0.09187983883387639,
+          "qkv_rope": 0.43065724754333506,
+          "routed_inclusive": 3.6744725646972647,
+          "split": 0.3660208010066999
+        },
+        "step": 1,
+        "used_gib": 27.1470947265625
+      },
+      {
+        "event": "step",
+        "gpu_heads": 384,
+        "profile": {
+          "cpu_future_wait_s": 1.6801706229999995,
+          "cuda_experts_s": 1.8518756170272828,
+          "cuda_wait_s": 0.0010074879974126816,
+          "direct_io_bytes": 0,
+          "host_to_device_bytes": 10183507968,
+          "pinned_heads": 192,
+          "timed_heads": 576
+        },
+        "ram_heads": 192,
+        "read_bytes": 0,
+        "seconds": 5.843338203001622,
+        "sections": {
+          "attn_finish": 0.2948147220611572,
+          "attn_pre": 0.16870371198654174,
+          "dense_mlp": 0.21182758347244818,
+          "flash_sinks": 1.6040784072875978,
+          "merge_and_shared": 0.7496788825988768,
+          "other": 0.0032671040550922015,
+          "qkv_rope": 0.3674804439544677,
+          "routed_inclusive": 2.0702204780578612,
+          "split": 0.36972831740148804
+        },
+        "step": 2,
+        "used_gib": 27.1470947265625
+      },
+      {
+        "event": "probe_done",
+        "total_s": 13.574248644003092,
+        "used_gib": 27.1470947265625
+      }
+    ],
+    "wall": 14.61,
+    "tag": "probe",
+    "steps": 2,
+    "adapter": 0,
+    "duration": 13.574248644003092,
+    "used": 27.1470947265625
+  },
+  {
+    "events": [
+      {
+        "clips": 1,
+        "compact_router": false,
+        "event": "start",
+        "init_s": 0.19964148000144633,
+        "layers": 40,
+        "lora_modules": 0,
+        "mini_six_step_mesh": true,
+        "physical": 38,
+        "step_lora_pairs": 6,
+        "steps": 6,
+        "used_gib": 1.98297119140625
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 1,
+        "used_gib": 7.55718994140625,
+        "wall_s": 0.32686606000061147
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 2,
+        "used_gib": 7.58843994140625,
+        "wall_s": 0.44340305799778434
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 3,
+        "used_gib": 26.6588134765625,
+        "wall_s": 0.7595808949990897
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 10,
+        "used_gib": 26.6627197265625,
+        "wall_s": 1.9842759029997978
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 20,
+        "used_gib": 26.6685791015625,
+        "wall_s": 3.756639205999818
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 30,
+        "used_gib": 26.6724853515625,
+        "wall_s": 5.555921462997503
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 40,
+        "used_gib": 27.2095947265625,
+        "wall_s": 7.234634582997387
+      },
+      {
+        "event": "step",
+        "gpu_heads": 384,
+        "profile": {
+          "cpu_future_wait_s": 1.8691858979999998,
+          "cuda_experts_s": 1.7120761275291443,
+          "cuda_wait_s": 1.0492886079077144,
+          "direct_io_bytes": 30526930944,
+          "host_to_device_bytes": 30550523904,
+          "pinned_heads": 192,
+          "timed_heads": 576
+        },
+        "ram_heads": 192,
+        "read_bytes": 30541099008,
+        "seconds": 7.249626832999638,
+        "sections": {},
+        "step": 1,
+        "used_gib": 27.2095947265625
+      },
+      {
+        "event": "step",
+        "gpu_heads": 384,
+        "profile": {
+          "cpu_future_wait_s": 1.6807943369999991,
+          "cuda_experts_s": 1.8512980139255524,
+          "cuda_wait_s": 0.0010398399977129885,
+          "direct_io_bytes": 0,
+          "host_to_device_bytes": 10183507968,
+          "pinned_heads": 192,
+          "timed_heads": 576
+        },
+        "ram_heads": 192,
+        "read_bytes": 0,
+        "seconds": 5.81751268300286,
+        "sections": {},
+        "step": 2,
+        "used_gib": 27.2095947265625
+      },
+      {
+        "event": "step",
+        "gpu_heads": 384,
+        "profile": {
+          "cpu_future_wait_s": 1.7113341180000006,
+          "direct_io_bytes": 0,
+          "host_to_device_bytes": 10183507968,
+          "pinned_heads": 192
+        },
+        "ram_heads": 192,
+        "read_bytes": 0,
+        "seconds": 5.879603812001733,
+        "sections": {},
+        "step": 3,
+        "used_gib": 27.2095947265625
+      },
+      {
+        "event": "step",
+        "gpu_heads": 384,
+        "profile": {
+          "cpu_future_wait_s": 1.7283626929999996,
+          "direct_io_bytes": 0,
+          "host_to_device_bytes": 10183507968,
+          "pinned_heads": 192
+        },
+        "ram_heads": 192,
+        "read_bytes": 0,
+        "seconds": 5.92483838300177,
+        "sections": {},
+        "step": 4,
+        "used_gib": 27.2095947265625
+      },
+      {
+        "event": "step",
+        "gpu_heads": 384,
+        "profile": {
+          "cpu_future_wait_s": 1.7440916940000006,
+          "direct_io_bytes": 0,
+          "host_to_device_bytes": 10183507968,
+          "pinned_heads": 192
+        },
+        "ram_heads": 192,
+        "read_bytes": 0,
+        "seconds": 5.958852428000682,
+        "sections": {},
+        "step": 5,
+        "used_gib": 27.2095947265625
+      },
+      {
+        "event": "step",
+        "gpu_heads": 384,
+        "profile": {
+          "cpu_future_wait_s": 1.7583504319999992,
+          "direct_io_bytes": 0,
+          "host_to_device_bytes": 10183507968,
+          "pinned_heads": 192
+        },
+        "ram_heads": 192,
+        "read_bytes": 0,
+        "seconds": 5.98832200799734,
+        "sections": {},
+        "step": 6,
+        "used_gib": 27.2095947265625
+      },
+      {
+        "event": "done",
+        "total_s": 37.02556877299867,
+        "used_gib": 27.2095947265625
+      }
+    ],
+    "wall": 40.62,
+    "tag": "six",
+    "steps": 6,
+    "adapter": 6,
+    "duration": 37.02556877299867,
+    "used": 27.2095947265625,
+    "file": "Mini_38E_panda_6step_LoRA.mp4",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 640,
+        "height": 352,
+        "duration": "5.200000",
+        "nb_frames": "65"
+      },
+      {
+        "codec_name": "aac",
+        "sample_rate": "44100",
+        "channels": 2,
+        "duration": "5.200000",
+        "nb_frames": "225"
+      }
+    ]
+  },
+  {
+    "events": [
+      {
+        "clips": 1,
+        "compact_router": false,
+        "event": "start",
+        "init_s": 0.17437639200215926,
+        "layers": 40,
+        "lora_modules": 0,
+        "mini_six_step_mesh": false,
+        "physical": 38,
+        "step_lora_pairs": 8,
+        "steps": 8,
+        "used_gib": 1.98297119140625
+      },
+      {
+        "event": "probe_start",
+        "limit": 2,
+        "schedule_steps": 8,
+        "used_gib": 1.98297119140625
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 1,
+        "used_gib": 7.61968994140625,
+        "wall_s": 0.3197564980000607
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 2,
+        "used_gib": 7.61968994140625,
+        "wall_s": 0.4363192960008746
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 3,
+        "used_gib": 26.69000244140625,
+        "wall_s": 0.7389920429995982
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 10,
+        "used_gib": 26.69390869140625,
+        "wall_s": 1.9744548790004046
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 20,
+        "used_gib": 26.69976806640625,
+        "wall_s": 3.7713424700014
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 30,
+        "used_gib": 26.70367431640625,
+        "wall_s": 5.589963566999359
+      },
+      {
+        "event": "submitted_layer",
+        "layer": 40,
+        "used_gib": 27.17828369140625,
+        "wall_s": 7.282448459001898
+      },
+      {
+        "event": "step",
+        "gpu_heads": 384,
+        "profile": {
+          "cpu_future_wait_s": 1.9215462280000006,
+          "cuda_experts_s": 1.7337212824821473,
+          "cuda_wait_s": 1.0416080305960786,
+          "direct_io_bytes": 30526930944,
+          "host_to_device_bytes": 30550523904,
+          "pinned_heads": 192,
+          "timed_heads": 576
+        },
+        "ram_heads": 192,
+        "read_bytes": 30541086720,
+        "seconds": 7.297800044998439,
+        "sections": {
+          "attn_finish": 0.29822876644134516,
+          "attn_pre": 0.1865967044830322,
+          "dense_mlp": 0.22881644600024448,
+          "flash_sinks": 1.5527670936584468,
+          "merge_and_shared": 0.7074199142456055,
+          "other": 0.08910118618916024,
+          "qkv_rope": 0.42921385383605953,
+          "routed_inclusive": 3.4345004043579097,
+          "split": 0.3660776620247633
+        },
+        "step": 1,
+        "used_gib": 27.17828369140625
+      },
+      {
+        "event": "step",
+        "gpu_heads": 384,
+        "profile": {
+          "cpu_future_wait_s": 1.760449919999999,
+          "cuda_experts_s": 1.9359689891338348,
+          "cuda_wait_s": 0.0010182399995683226,
+          "direct_io_bytes": 0,
+          "host_to_device_bytes": 10183507968,
+          "pinned_heads": 192,
+          "timed_heads": 576
+        },
+        "ram_heads": 192,
+        "read_bytes": 0,
+        "seconds": 6.010808860002726,
+        "sections": {
+          "attn_finish": 0.29722336006164546,
+          "attn_pre": 0.17247248029708867,
+          "dense_mlp": 0.21633843565359712,
+          "flash_sinks": 1.650782787322998,
+          "merge_and_shared": 0.7505165424346925,
+          "other": 0.003307456099777478,
+          "qkv_rope": 0.37168739414215085,
+          "routed_inclusive": 2.163627704620362,
+          "split": 0.3795593572550858
+        },
+        "step": 2,
+        "used_gib": 27.17828369140625
+      },
+      {
+        "event": "probe_done",
+        "total_s": 13.485965831001522,
+        "used_gib": 27.17828369140625
+      }
+    ],
+    "wall": 14.51,
+    "tag": "late8probe",
+    "steps": 2,
+    "adapter": 8,
+    "duration": 13.485965831001522,
+    "used": 27.17828369140625
+  }
+]

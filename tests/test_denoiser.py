@@ -1,5 +1,6 @@
 """Small cross-language numerical test. No Python modules are needed inside the C++ process."""
 import sys
+import os
 import json
 from pathlib import Path
 import tempfile
@@ -85,5 +86,38 @@ def run(exe):
                 ratio=float((val-ref).norm()/ref.norm())
                 print(tag,i,'relative L2 vs BF16 reference',ratio)
                 assert ratio<.01 and val.shape==ref.shape
+        # A nonzero anchor must influence later frames as well as survive every step.
+        anchor=root/'opening.safetensors'
+        one=root/'one.safetensors'
+        guided=root/'guided.safetensors'
+        save_file({'0':feats['0']},str(one))
+        cmd=[exe,td,str(one),str(guided),'64','64','12.5','0.32','2','42','0','0']
+        env=dict(os.environ, ATOMIC_I2V_LATENT=str(anchor))
+        for invalid in (torch.zeros(48,1,4,5),torch.full((48,1,4,4),float('nan'))):
+            save_file({'latent':invalid},str(anchor))
+            failed=subprocess.run(cmd,env=env,capture_output=True,text=True)
+            assert failed.returncode and 'Invalid opening frame' in failed.stderr
+        first=torch.randn(48,1,4,4)
+        save_file({'latent':first},str(anchor))
+        bad=subprocess.run(cmd[:2]+[str(root/'features.safetensors')]+cmd[3:],env=env,capture_output=True,text=True)
+        assert bad.returncode and 'single prompt' in bad.stderr
+        res=subprocess.run(cmd,env=env,capture_output=True,text=True,check=True)
+        event=next(e for e in map(json.loads,res.stdout.splitlines()) if e['event']=='first_frame')
+        assert event['tokens']==16
+        guided_lats=load_file(str(guided))
+        assert torch.equal(guided_lats['video_lats0'][:,:1],first)
+        assert not torch.equal(guided_lats['video_lats0'][:,1:],got['video_lats0'][:,1:])
+        obj=seq.Sequence(config.DataProxyConfig(audio_latent_fps=43.066),grid=(ts,4,4),fps=12.5,stride=4,audio_len=a,
+            text=feats['0'],refs=seq.References(audios=[],images=[],videos=[],audio_parents=[]),device=torch.device('cpu'))
+        vid=sampling.sample_noise((1,48,ts,4,4),seed=42,stream='base_video',device='cpu')[0]
+        aud=sampling.sample_noise((1,a,64),seed=42,stream='base_audio',device='cpu')[0]
+        reference=sampling.denoise(model,obj,video=vid,audio=aud,first_frame=first,steps=2,video_shift=7,audio_shift=3)
+        for tag,ref in zip(('video','audio'),reference):
+            val=guided_lats[tag+'_lats0']
+            if tag=='video':
+                ref,val=ref[:,1:],val[:,1:]
+            ratio=float((val-ref).norm()/ref.norm())
+            print('I2V',tag,'relative L2 against reference',ratio)
+            assert ratio<.01 and val.shape==ref.shape
 
 if __name__=='__main__':run(sys.argv[1])

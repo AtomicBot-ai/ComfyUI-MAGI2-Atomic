@@ -1,0 +1,83 @@
+{
+  "1": {
+    "class_type": "AtomicMagi2Encode",
+    "inputs": {
+      "prompts": "Live action. With the ocean to his left, this joyful silver-haired skater rolls quickly along a flat, smooth concrete path on his red-wheeled skateboard. A low stabilized tracking camera glides backwards at his speed, keeping his whole body and skateboard centered and the same size throughout the take. His red canvas shoes stay planted on the deck. His knees flex as he leans into one smooth sweeping carve. His windblown white hair and the fabric of his dark T-shirt with the small orange lightning bolt ripple in the breeze. He beams at the camera and keeps the same rock-on gesture with his raised right hand, index and pinky clearly visible against the blue sky. Long shadows glide across the pavement, distant palm trees along the promenade, sparkling blue ocean, warm side light. Crisp detailed face, lively motion, one continuous shot. Quiet natural sound of skateboard wheels humming steadily on concrete and soft sea breeze. No music, no voice.",
+      "text_encoder": "auto",
+      "standalone_w4a8": true
+    }
+  },
+  "2": {
+    "class_type": "AtomicMagi2Sampler",
+    "inputs": {
+      "conditioning": [
+        "1",
+        0
+      ],
+      "model": "magi2_w3a8_38e",
+      "engine": "Native / INT8 MoE (Q3, Q4)",
+      "width": 512,
+      "height": 912,
+      "fps": 12.5,
+      "seconds": 5.0,
+      "steps": 16,
+      "seed": 2027,
+      "ram_cache_gib": 24,
+      "vram_cache_gib": 20,
+      "lora": "Off",
+      "strength": 1.0,
+      "pinned_cache_gib": 16,
+      "first_frame": [
+        "6",
+        0
+      ]
+    }
+  },
+  "3": {
+    "class_type": "AtomicMagi2Decode",
+    "inputs": {
+      "samples": [
+        "2",
+        0
+      ],
+      "video_decoder": "turbo_vae",
+      "audio_decoder": "ear_vae",
+      "tile_size": 0
+    }
+  },
+  "4": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "images": [
+        "3",
+        0
+      ],
+      "audio": [
+        "3",
+        1
+      ],
+      "fps": [
+        "3",
+        2
+      ]
+    }
+  },
+  "5": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "4",
+        0
+      ],
+      "filename_prefix": "coast",
+      "format": "mp4",
+      "codec": "auto"
+    }
+  },
+  "6": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "rock-on.png"
+    }
+  }
+}

@@ -3,9 +3,9 @@ import json
 import math
 import time
 from .backend import paths
-from .runner import sample_native, cache_plan, checkpoint_bits
+from .runner import sample_native, cache_plan, checkpoint_layout, is_step_lora
 
-MODELS = ("magi2_w3a8", "magi2_w4a8", "magi2_e8p_2bit.safetensors", "magi2_w1a8")
+MODELS = ("magi2_w3a8", "magi2_w4a8", "magi2_e8p_2bit.safetensors", "magi2_w1a8", "magi2_w3a8_38e")
 LORA = "magi2_dmd2_4step_preview_g0050.safetensors"
 NATIVE = {"Native / MMA": "mma", "Native / MMA + fast RMS": "mma_fast", "Native / cuBLAS": "cublas",
           "Native / INT8 MoE (Q3, Q4)": "mma_i8", "Native / MMA + fused norms": "mma_fused"}
@@ -62,7 +62,8 @@ class AtomicMagi2Sampler:
     def INPUT_TYPES(cls):
         return {"required": {
             "conditioning": ("ATOMIC_MAGI_COND",),
-            "model": (assets("model", MODELS),),
+            "model": (assets("model", MODELS), {
+                "tooltip": "For Mini W3A8-38E select Native / INT8 MoE (Q3, Q4). Keep route.safetensors beside the index."}),
             "engine": (list(ENGINES),),
             "width": ("INT", {"default": 640, "min": 64, "max": 2048, "step": 16}),
             "height": ("INT", {"default": 352, "min": 64, "max": 2048, "step": 16}),
@@ -72,13 +73,16 @@ class AtomicMagi2Sampler:
             "seed": ("INT", {"default": 42, "min": 0, "max": 2**53-16, "control_after_generate": True}),
             "ram_cache_gib": ("INT", {"default": -1, "min": -1, "max": 1024, "tooltip": "-1 auto, 0 off"}),
             "vram_cache_gib": ("INT", {"default": -1, "min": -1, "max": 192, "tooltip": "-1 auto, 0 off"}),
-            "lora": (assets("lora", ["Off", LORA]),),
+            "lora": (assets("lora", ["Off", LORA]), {
+                "tooltip": "Optional. Match an Atomic Mini step LoRA to its 6- or 8-step schedule."}),
             "strength": ("FLOAT", {"default": 1., "min": 0., "max": 2., "step": .05}),
-        }, "optional": {"pinned_cache_gib": ("INT", {"default": 0, "min": 0, "max": 512,
+        }, "optional": {
+            "first_frame": ("IMAGE", {"tooltip": "One RGB opening frame for Native INT8 MoE on Mini or full Q3. Requires Wan2.2_VAE.pth."}),
+            "pinned_cache_gib": ("INT", {"default": 0, "min": 0, "max": 512,
             "tooltip": "Native only. Page-lock up to this many GiB of the RAM cache. 0 keeps it pageable."})}}
 
     def sample(self, conditioning, model, engine, width, height, fps, seconds, steps, seed,
-               ram_cache_gib, vram_cache_gib, lora, strength, probe_steps=0, pinned_cache_gib=0):
+               ram_cache_gib, vram_cache_gib, lora, strength, probe_steps=0, pinned_cache_gib=0, first_frame=None):
         import torch
         from comfy.utils import ProgressBar
         from .backend import pipeline, trace, w4a8_ops
@@ -90,12 +94,20 @@ class AtomicMagi2Sampler:
         if device.type != "cuda":
             raise RuntimeError("The sampler requires an NVIDIA GPU")
         model_path = asset("model", model)
-        bits = checkpoint_bits(model_path)
+        bits, physical = checkpoint_layout(model_path)
+        mini = physical == 38
+        if mini and NATIVE.get(engine) != "mma_i8":
+            raise ValueError("Mini W3A8-38E requires Native / INT8 MoE (Q3, Q4). Select it in the engine menu.")
         if NATIVE.get(engine) == "mma_i8" and bits not in (3, 4):
             raise ValueError("INT8 MoE requires Atomic W3A8 or W4A8")
         if not isinstance(pinned_cache_gib, int) or not 0 <= pinned_cache_gib <= 512:
             raise ValueError("Invalid pinned cache limit")
         texts = conditioning.get("texts") or [conditioning["text"]]
+        if first_frame is not None:
+            if bits != 3 or NATIVE.get(engine) != "mma_i8":
+                raise ValueError("Image-to-video requires Mini or full W3A8 with Native / INT8 MoE (Q3, Q4).")
+            if len(texts) != 1 or first_frame.ndim != 4 or first_frame.shape[0] != 1 or first_frame.shape[-1] != 3:
+                raise ValueError("Connect one RGB image to first_frame and enter a single prompt.")
         tail = int(fps == 25.)
         t = 1 + max(0, math.ceil((seconds * fps - 1 - tail - 1e-6) / 4))
         audio = math.ceil((1 + 4*(t-1) + tail) / fps * 44100 / 1024)
@@ -103,11 +115,11 @@ class AtomicMagi2Sampler:
         if engine != "Triton" and ntokens > 125000:
             raise ValueError("Native routing supports up to 125000 tokens per batch. Shorten the clip or reduce the batch.")
         if NATIVE.get(engine) == "mma_i8" and ntokens < 4096:
-            raise ValueError("INT8 MoE requires at least 4096 tokens. Increase the clip size or use MMA.")
+            raise ValueError("INT8 MoE requires at least 4096 tokens. Increase the clip size or duration.")
         pipeline.free_memory(device)
         free, _ = torch.cuda.mem_get_info(device)
         ram, vram = cache_plan(ram_cache_gib, vram_cache_gib, w4a8_ops._mem_available_bytes(), free, ntokens,
-                               compact=NATIVE.get(engine, "").startswith("mma") and ntokens >= 4096)
+                               compact=NATIVE.get(engine, "").startswith("mma") and ntokens >= 4096, mini=mini)
         e8p = bits == 2 and engine == "Triton"
         if e8p:
             # E8P uses the original 128-expert streaming path with the corrected decoder.
@@ -116,14 +128,28 @@ class AtomicMagi2Sampler:
                                    token_chunk=1024 if e8p else 4096, ram_cache_gb=ram, vram_cache_gb=vram,
                                    prefetch=True, fast_grouped_mm=True, direct_io=True)
         pinned = min(ram, pinned_cache_gib) if engine in NATIVE else 0
-        bundle = dict(model_path=model_path, code_dir=paths.find_magi2_code_dir(), swap=swap, pinned_cache_gib=pinned)
+        bundle = dict(model_path=model_path, code_dir=paths.find_magi2_code_dir(), swap=swap,
+                      pinned_cache_gib=pinned, physical=physical)
+        step_lora = False
         if lora != "Off" and strength:
-            bundle["loras"] = [{"path": asset("lora", lora), "strength": strength}]
+            path = asset("lora", lora)
+            step_lora = is_step_lora(path, physical, steps)
+            bundle["loras"] = [{"path": path, "strength": strength}]
+            if step_lora:
+                bundle["loras"][0]["step_lora"] = True
         args = dict(width=width, height=height, fps=float(fps), seconds=seconds, steps=steps,
                     seed=seed, top_k=8, cache_mode="Off (Exact)", attention_backend="Flash H8",
                     sampler_name="euler", scheduler="magi2_shifted", video_shift=7., audio_shift=3.)
         pb = ProgressBar(probe_steps or steps)
         start = time.perf_counter()
+        if first_frame is not None:
+            try:
+                vae_path = asset("vae", "Wan2.2_VAE.pth")
+            except FileNotFoundError as exc:
+                raise FileNotFoundError("Place Wan2.2_VAE.pth in ComfyUI/models/vae for image-to-video.") from exc
+            bundle["first_frame"] = pipeline.encode_first_frame(
+                vae_path, first_frame, width, height, bundle["code_dir"]).float().contiguous()
+            pipeline.free_memory(device)
         if engine == "Triton":
             meter = None if e8p else trace.Trace(None, 2, "Resident", bits)
             token = trace.CURRENT.set(meter)
@@ -138,6 +164,7 @@ class AtomicMagi2Sampler:
                                          NATIVE[engine],
                                          lambda n: pb.update_absolute(n, probe_steps or steps), pipeline.check_interrupted, probe_steps)
         report = dict(probe_steps=probe_steps, engine=engine, model=model, bits=bits, clips=len(texts), tokens=ntokens,
+                      physical_experts_per_head=physical, step_lora=step_lora, image_guided=first_frame is not None,
                       elapsed_s=time.perf_counter()-start, params=args, lora=lora, strength=strength,
                       ram_cache_gib=ram, vram_cache_gib=vram, pinned_cache_gib=pinned, events=events)
         return data, json.dumps(report, ensure_ascii=False, allow_nan=False)

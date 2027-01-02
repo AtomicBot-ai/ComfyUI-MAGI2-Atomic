@@ -12,6 +12,7 @@ from comfy.cli_args import args
 args.cpu=True
 import nodes
 import execution
+import folder_paths
 
 async def run():
     from server import PromptServer
@@ -21,8 +22,11 @@ async def run():
     PromptServer(asyncio.get_running_loop(),default_asset_manager())
     await nodes.init_extra_nodes(init_custom_nodes=False,init_api_nodes=False)
     assert await nodes.load_custom_node(str(root)),root
+    folder_paths.set_input_directory(str(root / 'examples/inputs'))
+    pairs = json.loads((root / 'tests/editor_pairs.json').read_text())
+    paths = set((root / 'examples').rglob('*.json')) | {root / p for p in pairs.values()}
     failed=0
-    for p in sorted((root/'examples').glob('*.json')):
+    for p in sorted(paths):
         graph=json.loads(p.read_text())
         ok,error,outputs,issues=await execution.validate_prompt('schema-only',graph,None)
         print(p.name,ok,outputs,issues,error)

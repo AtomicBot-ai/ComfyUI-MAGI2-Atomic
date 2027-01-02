@@ -114,7 +114,8 @@ extern "C" int atomic_rotate_grid(const uint2* x,const float* channel,uint2* w,i
     atomic_h256_grid<<<(groups+7)/8,128,0,stream>>>(x,channel,w,groups,width/256);
     return int(cudaGetLastError());
 }
-__global__ void atomic_h256_int8(const uint2* src,uint2* dst,int groups,float* scale){
+__global__ void atomic_h256_int8(const uint2* src,uint2* dst,int groups,float* scale,const int* active_tiles){
+    if (blockIdx.x / 128 >= unsigned(*active_tiles)) return;
     h256_body<false,true>(src,dst,groups,scale);
 }
 #endif

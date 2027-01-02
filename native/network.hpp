@@ -18,8 +18,8 @@ extern "C" int atomic_gated_linear(const void*,void*,int,int,cudaStream_t);
 extern "C" int atomic_collapse(const void*,const void*,void*,int,int,cudaStream_t);
 extern "C" int atomic_sinkhorn(const void*,void*,int,cudaStream_t);
 extern "C" int atomic_residual(void*,const void*,const void*,const void*,int,int,cudaStream_t);
-extern "C" size_t atomic_workspace_for(int,int);
-extern "C" int atomic_experts(int,int,const void*,const void*,const void*,const void*,const void*,const void*,const void*,const void*,const void*,const void*,const void*,void*,size_t,void*,cudaStream_t,const void*,const void*);
+extern "C" size_t magi2_workspace_for(int,int,int);
+extern "C" int magi2_experts(int,int,int,const void*,const void*,const void*,const void*,const void*,const void*,const void*,const void*,const void*,const void*,const void*,void*,size_t,void*,cudaStream_t,const void*,const void*);
 #endif
 
 // Timed only by an explicit first-step probe. These are non-overlapping spans
@@ -214,11 +214,13 @@ struct Layer {
     const Shape& s;
     at::Device dev;
     string prefix;
+    int layer_id;
     bool dense,multi;
     T h;
     std::map<string,T> values;
     std::map<string,Projection> weights;
     Layer(const Model& m,const Shape& cfg,at::Device d,int id,T h,const Adapter& a):model(m),adapter(a),s(cfg),dev(d),prefix("block.layers."+std::to_string(id)+"."),h(h){
+        layer_id=id;
         dense=!model.has(prefix+"mlp.moe_mlp.W_gate_up.weight_s_channel") && !model.has(prefix+"mlp.moe_mlp.W_gate_up.weight");
         multi=model.get(prefix+"attention.pre_norm.weight").numel()>s.C;
     }

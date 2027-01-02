@@ -1,0 +1,118 @@
+{
+  "torch": "2.11.0+cu128",
+  "triton": "3.6.0",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "decode": [
+    {
+      "bits": 3,
+      "k": 512,
+      "values": 4194304,
+      "old_new": 0,
+      "cpu_new": 0,
+      "source": "mini-layer2"
+    },
+    {
+      "bits": 3,
+      "k": 2048,
+      "values": 2097152,
+      "old_new": 0,
+      "cpu_new": 0,
+      "source": "mini-layer2"
+    },
+    {
+      "bits": 3,
+      "k": 512,
+      "values": 198144,
+      "old_new": 0,
+      "cpu_new": 0,
+      "source": "synthetic-ties-clamps"
+    },
+    {
+      "bits": 3,
+      "k": 2048,
+      "values": 792576,
+      "old_new": 0,
+      "cpu_new": 0,
+      "source": "synthetic-ties-clamps"
+    },
+    {
+      "bits": 4,
+      "k": 512,
+      "values": 198144,
+      "old_new": 0,
+      "cpu_new": 0,
+      "source": "synthetic-ties-clamps"
+    },
+    {
+      "bits": 4,
+      "k": 2048,
+      "values": 792576,
+      "old_new": 0,
+      "cpu_new": 0,
+      "source": "synthetic-ties-clamps"
+    }
+  ],
+  "attn": [
+    {
+      "valid": 3621,
+      "pad": 11,
+      "repeat": 8,
+      "values": 29753344,
+      "native_mismatch": 0,
+      "packed_mismatch": 0,
+      "before": [
+        0,
+        0,
+        1024,
+        1
+      ],
+      "packed": [
+        0,
+        0,
+        128,
+        1
+      ]
+    },
+    {
+      "valid": 32565,
+      "pad": 0,
+      "repeat": 8,
+      "values": 266772480,
+      "native_mismatch": 0,
+      "packed_mismatch": 0,
+      "before": [
+        0,
+        0,
+        1024,
+        1
+      ],
+      "packed": [
+        0,
+        0,
+        128,
+        1
+      ]
+    },
+    {
+      "valid": 227,
+      "pad": 5,
+      "repeat": 4,
+      "values": 1900544,
+      "native_mismatch": 0,
+      "packed_mismatch": 0,
+      "before": [
+        232448,
+        29056,
+        128,
+        1
+      ],
+      "packed": [
+        232448,
+        29056,
+        128,
+        1
+      ]
+    }
+  ],
+  "ok": true
+}

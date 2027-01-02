@@ -1,0 +1,335 @@
+{
+  "last_node_id": 5,
+  "last_link_id": 6,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "AtomicMagi2Encode",
+      "pos": [
+        110,
+        234
+      ],
+      "size": [
+        336,
+        374
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "conditioning",
+          "type": "ATOMIC_MAGI_COND",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AtomicMagi2Encode"
+      },
+      "widgets_values": [
+        "auto",
+        "A yellow Labrador retriever wearing a tiny astronaut helmet bounds across a red Martian desert at sunset, kicking up dust, then sits and tilts its head at the camera. Low tracking shot, warm rim light, soft wind and playful breathing. No speech or music.",
+        true
+      ],
+      "color": "#183049",
+      "bgcolor": "#233c53",
+      "title": "01   Encode prompt"
+    },
+    {
+      "id": 2,
+      "type": "AtomicMagi2Sampler",
+      "pos": [
+        513,
+        234
+      ],
+      "size": [
+        380,
+        374
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "conditioning",
+          "type": "ATOMIC_MAGI_COND",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "samples",
+          "type": "ATOMIC_MAGI_LATENTS",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "report_json",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AtomicMagi2Sampler"
+      },
+      "widgets_values": [
+        "magi2_e8p_2bit.safetensors",
+        "Native / MMA + fused norms",
+        640,
+        352,
+        12.5,
+        5.0,
+        16,
+        45,
+        "fixed",
+        144,
+        14,
+        "Off",
+        1.0,
+        144
+      ],
+      "color": "#153d37",
+      "bgcolor": "#214840",
+      "title": "02   Sample · Q2"
+    },
+    {
+      "id": 3,
+      "type": "AtomicMagi2Decode",
+      "pos": [
+        960,
+        234
+      ],
+      "size": [
+        312,
+        177
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "ATOMIC_MAGI_LATENTS",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            4
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "links": [
+            5
+          ],
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AtomicMagi2Decode"
+      },
+      "widgets_values": [
+        "turbo_vae",
+        "ear_vae",
+        0
+      ],
+      "color": "#183049",
+      "bgcolor": "#233c53",
+      "title": "03   Decode video + audio"
+    },
+    {
+      "id": 4,
+      "type": "CreateVideo",
+      "pos": [
+        1342,
+        234
+      ],
+      "size": [
+        308,
+        194
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 4
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "link": 5,
+          "widget": {
+            "name": "fps"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            6
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CreateVideo"
+      },
+      "widgets_values": [
+        12.5,
+        "auto",
+        "sRGB"
+      ],
+      "color": "#252836",
+      "bgcolor": "#303443",
+      "title": "04   Create video"
+    },
+    {
+      "id": 5,
+      "type": "SaveVideo",
+      "pos": [
+        1342,
+        527
+      ],
+      "size": [
+        308,
+        204
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "MAGI-2_Q2_Labrador",
+        "mp4",
+        "auto"
+      ],
+      "color": "#153d37",
+      "bgcolor": "#214840",
+      "title": "05   Save MP4"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "ATOMIC_MAGI_COND"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "ATOMIC_MAGI_LATENTS"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      3,
+      1,
+      4,
+      1,
+      "AUDIO"
+    ],
+    [
+      5,
+      3,
+      2,
+      4,
+      2,
+      "FLOAT"
+    ],
+    [
+      6,
+      4,
+      0,
+      5,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Atomic Chat    /    Q2    /    Labrador on Mars",
+      "bounding": [
+        85,
+        114,
+        1593,
+        680
+      ],
+      "color": "#65c6b7",
+      "font_size": 25,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.8,
+      "offset": [
+        25,
+        28
+      ]
+    }
+  },
+  "version": 0.4
+}

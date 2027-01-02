@@ -1,6 +1,20 @@
 # Atomic MAGI-2 benchmarks
 
-[RTX 5090 · two engines](#rtx-5090--four-clips) · [RTX 5090 · single clips](#rtx-5090--one-clip) · [12 GB RTX 5070](rtx-5070-q3/) · [Earlier runs](previous-runs/) · [CUDA probes](rtx-5090-probes/)
+[Compare 16 videos](mini/) · [RTX 5090 · two engines](#rtx-5090--four-clips) · [RTX 5090 · Q2, Q3, Q4](#rtx-5090--one-clip) · [Earlier runs](previous-runs/) · [CUDA probes](rtx-5090-probes/)
+
+## Find the right measurement
+
+| Question | Report | Downloadable evidence |
+|---|---|---|
+| How much RAM does Mini use on a 12 GB card? | [RTX 3060 · two standalone profiles](rtx-3060-mini/) | [10 runs](rtx-3060-mini/runs.csv) · [Matched scenes](rtx-3060-mini/matched.csv) |
+| How fast is full Q3 on a 12 GB card? | [RTX 5070 · ComfyUI](rtx-5070-q3/) | [Telemetry](rtx-5070-q3/telemetry.csv) · [Stages](rtx-5070-q3/stage-stats.csv) |
+| How long does Mini take in ComfyUI? | [RTX 5090 · text and image inputs](rtx-5090-mini/) | [Text jobs](rtx-5090-mini/panda-runs.json) · [Guided jobs](rtx-5090-mini/i2v.json) |
+| What does Mini lose versus full Q3? | [Matched examples and step counts](mini/) | [Similarity and audio](rtx-5090-mini/step-study.csv) |
+| How do the public checkpoints compare? | [Single Labrador prompt on RTX 5090](rtx-5090-single/) | [Video and audio measures](rtx-5090-quality/) |
+
+**Sampler** covers denoising. **Through MP4** includes encoding, decoding and export. The reports specify cached inputs and any summed timings. Rental invoices include setup and traffic. Per-clip estimates below use the time and rate for the stated run. Compare only rows with matching models, inputs, schedules and runtime conditions.
+
+Run `python -B benchmarks/verify.py` from the repository root to check the bundled evidence without a GPU. The [gallery verification instructions](mini/#verify-the-files) also cover downloaded videos.
 
 ## RTX 5090 · four clips
 

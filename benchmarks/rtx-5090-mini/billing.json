@@ -1,0 +1,54 @@
+{
+  "skater": {
+    "amount_usd": 0.307,
+    "hourly": 0.9458333333333332,
+    "items": [
+      {
+        "type": "gpu",
+        "amount": 0.303,
+        "description": "0.325 hours at $0.933/hour"
+      },
+      {
+        "type": "disk",
+        "amount": 0.004,
+        "description": "0.333 hours at $0.013/hour"
+      },
+      {
+        "type": "bwd",
+        "amount": 0.0,
+        "description": "Bandwidth (download)"
+      },
+      {
+        "type": "bwu",
+        "amount": 0.0,
+        "description": "Bandwidth (upload)"
+      }
+    ]
+  },
+  "integration": {
+    "amount_usd": 0.16,
+    "hourly": 0.9458333333333332,
+    "items": [
+      {
+        "type": "gpu",
+        "amount": 0.158,
+        "description": "0.169 hours at $0.933/hour"
+      },
+      {
+        "type": "disk",
+        "amount": 0.002,
+        "description": "0.169 hours at $0.013/hour"
+      },
+      {
+        "type": "bwd",
+        "amount": 0.0,
+        "description": "Bandwidth (download)"
+      },
+      {
+        "type": "bwu",
+        "amount": 0.0,
+        "description": "Bandwidth (upload)"
+      }
+    ]
+  }
+}
