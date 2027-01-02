@@ -89,6 +89,9 @@ def grouped(q, k, v, sinks, valid, mode, tau=-4.0):
         def expand(t):
             if repeat == 8:
                 head = t[:valid, lo // 8].unsqueeze(0)
+                # Pack one KV head before expand so HIP Flash reads adjacent token rows.
+                if mode == "Flash H8" and torch.version.hip:
+                    head = head.contiguous()
                 return head if mode == "SageAttention" else head.expand(hi - lo, -1, -1)
             start, stop = lo // repeat, (hi + repeat - 1) // repeat
             block = t[:valid, start:stop].transpose(0, 1).repeat_interleave(repeat, 0)
