@@ -4,7 +4,7 @@
 
 ![The five ComfyUI nodes for encoding a prompt, sampling Mini, decoding video and audio, and saving an MP4](mini-38e.png)
 
-[**Download Mini on Hugging Face**](https://huggingface.co/AtomicChat/MAGI-2-W3A8-38E) · [Watch the 15-second reel](https://huggingface.co/AtomicChat/MAGI-2-W3A8-38E/resolve/main/assets/magi-2-mini.mp4) · [All four checkpoints](https://huggingface.co/collections/AtomicChat/magi-2-482b-by-atomic-chat)
+[**Download Mini on Hugging Face**](https://huggingface.co/AtomicChat/MAGI-2-Mini) · [Watch the 15-second reel](https://huggingface.co/AtomicChat/MAGI-2-Mini/resolve/main/assets/magi-2-mini.mp4) · [All four checkpoints](https://huggingface.co/collections/AtomicChat/magi-2-482b-by-atomic-chat)
 
 Mini stores **38 of 256 experts per head**. The router selects eight for each token. The 39.63 GB checkpoint is public and includes the routing map. The text encoder, decoders and optional step adapters are separate. The workflow loads files from disk. For all 256 experts use the [full Q3 workflow](../example_workflows/Q3_12GB_T2V.json).
 
@@ -17,7 +17,7 @@ Mini stores **38 of 256 experts per head**. The router selects eight for each to
 3. From the ComfyUI root, use the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli) to download and verify Mini. The public checkpoint requires no access request. The commands pin the revision used in testing and include all 45 files in the manifest.
 
 ```bash
-REPO=AtomicChat/MAGI-2-W3A8-38E
+REPO=AtomicChat/MAGI-2-Mini
 REV=0b480ead3137ebc0ab5bcd00d0b48dee090ef3f6
 DIR=models/diffusion_models/magi2_w3a8_38e
 hf download "$REPO" --revision "$REV" --local-dir "$DIR" \

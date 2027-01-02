@@ -2,7 +2,7 @@
 
 [Install](../docs/INSTALL.md) · [I2V guide](../docs/I2V.md) · [API](../docs/API.md) · [16 MP4s and comparisons](../benchmarks/mini/)
 
-Use **Editor** for the ComfyUI canvas. Download the raw JSON and drag it onto the canvas. Use **API** with the [local queue example](../docs/API.md#queue-a-graph). The package also provides editor graphs in `example_workflows/`. [Mini weights](https://huggingface.co/AtomicChat/MAGI-2-W3A8-38E) are public and downloaded separately. All 11 editor files were opened in ComfyUI and compared with the API inputs.
+Use **Editor** for the ComfyUI canvas. Download the raw JSON and drag it onto the canvas. Use **API** with the [local queue example](../docs/API.md#queue-a-graph). The package also provides editor graphs in `example_workflows/`. [Mini weights](https://huggingface.co/AtomicChat/MAGI-2-Mini) are public and downloaded separately. All 11 editor files were opened in ComfyUI and compared with the API inputs.
 
 ## Text to video
 

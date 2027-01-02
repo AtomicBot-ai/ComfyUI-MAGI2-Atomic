@@ -2,7 +2,7 @@
 
 [Gallery](../mini/) · [Install](../../docs/INSTALL.md) · [Mini setup](../../docs/MINI.md) · [Image guidance](../../docs/I2V.md) · [Billing](billing.json)
 
-**87.01 seconds from text to MP4** on the first red panda job. The native sampler used a compact 38-expert bank, INT8 expert operations and the same audio and video decoders as the full model. [Mini weights](https://huggingface.co/AtomicChat/MAGI-2-W3A8-38E) are public. The optional step adapters remain separate. The [matched full Q3 and Mini comparison](https://huggingface.co/AtomicChat/MAGI-2-W3A8-38E/blob/main/benchmarks/README.md) in the reel is a separate 16-step sampler experiment.
+**87.01 seconds from text to MP4** on the first red panda job. The native sampler used a compact 38-expert bank, INT8 expert operations and the same audio and video decoders as the full model. [Mini weights](https://huggingface.co/AtomicChat/MAGI-2-Mini) are public. The optional step adapters remain separate. The [matched full Q3 and Mini comparison](https://huggingface.co/AtomicChat/MAGI-2-Mini/blob/main/benchmarks/README.md) in the reel is a separate 16-step sampler experiment.
 
 ## Text to video
 

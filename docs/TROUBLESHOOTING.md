@@ -6,7 +6,7 @@
 |---|---|
 | An empty graph or missing nodes | Load an [editor template](../example_workflows/). Check the startup log for this extension's import error. Install requirements in the Python environment that runs ComfyUI. Keep one copy of the node. |
 | The graph opens but the model is missing | Menu defaults allow workflows to open before weights are installed. Check the directory and filenames in [Weights](INSTALL.md#weights), then restart. |
-| Mini gives a 401 or 404 | [Mini](https://huggingface.co/AtomicChat/MAGI-2-W3A8-38E) is public. Verify the repository ID, revision and filename. Try the [download commands](MINI.md#run-one-clip) without stale credentials or a third-party mirror. The GitHub archive contains the engine and workflows. |
+| Mini gives a 401 or 404 | [Mini](https://huggingface.co/AtomicChat/MAGI-2-Mini) is public. Verify the repository ID, revision and filename. Try the [download commands](MINI.md#run-one-clip) without stale credentials or a third-party mirror. The GitHub archive contains the engine and workflows. |
 | Mini route or bank validation fails | Keep all 41 Mini shards, config, index and `route.safetensors` from one revision. A different checkpoint's route map can select the wrong experts. |
 | Missing `magi-denoise` or image guidance event | Install the v0.2.0 binaries or [rebuild](INSTALL.md#build-from-source) both the executable and CUDA library. Check execute permissions. |
 | No kernel image, undefined symbol or missing LibTorch library | Check SM, OS, PyTorch ABI and CUDA runtime. The prebuilt package is Linux x86-64 SM120. Use the same PyTorch installation for CMake and ComfyUI. |

@@ -11,6 +11,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 GIB = 1 << 30
 STEP_LORA_FORMAT = "atomic-magi2-38e-velocity-v1"
+# Existing adapters keep their original base_model metadata after a Hub rename.
+MINI_BASE_MODELS = ("AtomicChat/MAGI-2-Mini", "AtomicChat/MAGI-2-W3A8-38E")
 
 
 def _mini_layout(path, index, config):
@@ -86,7 +88,7 @@ def is_step_lora(path, physical, steps):
         md = f.metadata() or {}
     if md.get("format") != STEP_LORA_FORMAT:
         return False
-    if physical != 38 or md.get("base_model") != "AtomicChat/MAGI-2-W3A8-38E":
+    if physical != 38 or md.get("base_model") not in MINI_BASE_MODELS:
         raise ValueError("Atomic step LoRA requires the matching Mini W3A8-38E checkpoint")
     if steps not in (6, 8) or md.get("steps") != str(steps):
         raise ValueError(f"This Mini step LoRA requires {md.get('steps')} sampler steps")

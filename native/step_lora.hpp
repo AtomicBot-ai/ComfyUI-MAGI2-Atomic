@@ -19,10 +19,13 @@ public:
         require(factors.empty(),"step LoRA already loaded");
         Mapping weights(path);
         auto md=weights.meta.at("__metadata__");
+        // Adapters saved before the Hub rename still carry the original ID.
+        const auto& base_model=md.at("base_model");
+        const bool mini=base_model=="AtomicChat/MAGI-2-Mini" || base_model=="AtomicChat/MAGI-2-W3A8-38E";
         require(md.at("format")=="atomic-magi2-38e-velocity-v1" &&
                 md.at("shift")=="7,3" && md.at("steps")==std::to_string(steps) &&
                 md.at("sampler")=="euler" && md.at("components")=="video" &&
-                md.at("base_model")=="AtomicChat/MAGI-2-W3A8-38E" && md.at("scale")=="1",
+                mini && md.at("scale")=="1",
                 "step LoRA does not match the model or sampler");
         if(steps==6)require(md.at("mesh")=="0,2,4,8,12,14,16","invalid six-step schedule");
         require(weights.meta.size()==size_t(steps*2+1),"unexpected step LoRA tensors");

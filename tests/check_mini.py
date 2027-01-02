@@ -82,8 +82,15 @@ def routing(folder, duplicate=False):
 
 def exercise_node(folder):
     lora = folder/'six.safetensors'
-    save_file({'stub': torch.ones(1)}, str(lora), metadata={
-        'format': runner.STEP_LORA_FORMAT, 'steps': '6', 'base_model': 'AtomicChat/MAGI-2-W3A8-38E'})
+    def adapter_for(base):
+        save_file({'stub': torch.ones(1)}, str(lora), metadata={
+            'format': runner.STEP_LORA_FORMAT, 'steps': '6', 'base_model': base})
+
+    adapter_for('AtomicChat/MAGI-2-W3A8')
+    rejects(lambda: runner.is_step_lora(lora, 38, 6), 'Mini')
+    adapter_for('AtomicChat/MAGI-2-W3A8-38E')
+    assert runner.is_step_lora(lora, 38, 6)
+    adapter_for('AtomicChat/MAGI-2-Mini')
     rejects(lambda: runner.is_step_lora(lora, 256, 6), 'Mini')
     rejects(lambda: runner.is_step_lora(lora, 38, 8), '6 sampler steps')
     assert runner.is_step_lora(lora, 38, 6)
