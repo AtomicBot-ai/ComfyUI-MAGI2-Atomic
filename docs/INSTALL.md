@@ -54,7 +54,7 @@ Pick **one** checkpoint. The sizes below exclude the common assets, workspace an
 
 | Format | Transformer | In `models/diffusion_models/` | First run |
 |---|---:|---|---|
-| [Mini W3A8-38E](MINI.md) | 39.63 GB | `magi2_w3a8_38e/` | [Mini installation and access](MINI.md#run-one-clip) |
+| [Mini W3A8-38E](https://huggingface.co/AtomicChat/MAGI-2-W3A8-38E) | 39.63 GB | `magi2_w3a8_38e/` | [Download and verify Mini](MINI.md#run-one-clip) |
 | [Q2 E8P](https://huggingface.co/AtomicChat/MAGI-2-E8P-2bit#how-to-run) | 137.27 GB | `magi2_e8p_2bit.safetensors` | [Labrador](../example_workflows/Q2_Labrador_T2V.json) |
 | [Full Q3](https://huggingface.co/AtomicChat/MAGI-2-W3A8#how-to-run) | 214.73 GB | `magi2_w3a8/` | [One clip on 12 GB](../example_workflows/Q3_12GB_T2V.json) |
 | [Q4](https://huggingface.co/AtomicChat/MAGI-2-W4A8#how-to-run) | 274.98 GB | `magi2_w4a8/` | [Labrador](../example_workflows/Q4_Labrador_T2V.json) |

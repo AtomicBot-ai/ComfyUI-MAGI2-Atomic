@@ -4,7 +4,9 @@
 
 ![The five ComfyUI nodes for encoding a prompt, sampling Mini, decoding video and audio, and saving an MP4](mini-38e.png)
 
-Mini stores **38 of 256 experts per head**. The router selects eight for each token. The 39.63 GB checkpoint size excludes the text encoder and decoders. This is a separate, access-controlled checkpoint. The workflow does not download weights. Access to the private checkpoint and any adapters is separate from the public GitHub release. Without access, start with the [public full Q3 workflow](../example_workflows/Q3_12GB_T2V.json) and [full model instructions](INSTALL.md#weights). Renaming a full Q3 directory cannot convert it to Mini.
+[**Download Mini on Hugging Face**](https://huggingface.co/AtomicChat/MAGI-2-W3A8-38E) · [Watch the 15-second reel](https://huggingface.co/AtomicChat/MAGI-2-W3A8-38E/resolve/main/assets/magi-2-mini.mp4) · [All four checkpoints](https://huggingface.co/collections/AtomicChat/magi-2-482b-by-atomic-chat)
+
+Mini stores **38 of 256 experts per head**. The router selects eight for each token. The 39.63 GB checkpoint is public and includes the routing map. The text encoder, decoders and optional step adapters are separate. The workflow loads files from disk. For all 256 experts use the [full Q3 workflow](../example_workflows/Q3_12GB_T2V.json).
 
 [Image to video](I2V.md) · [Hardware settings](HARDWARE.md) · [Clip comparisons](../benchmarks/mini/) · [RTX 5090 logs](../benchmarks/rtx-5090-mini/)
 
@@ -12,15 +14,19 @@ Mini stores **38 of 256 experts per head**. The router selects eight for each to
 
 1. Place this source tree in `ComfyUI/custom_nodes/ComfyUI-MAGI2-Atomic`. Follow the [package or source instructions](INSTALL.md) with the ComfyUI Python environment activated. For a source installation, rebuild both the executable and CUDA library. The v0.1.0 binaries predate Mini. The native sampler requires Linux and NVIDIA CUDA.
 2. Install the [companion models](INSTALL.md#companion-models). The graph uses the standalone Qwen W4A8 encoder, its tokenizer, TurboVAED and EAR VAE. If several Qwen encoders are installed, select the W4A8 safetensors file explicitly.
-3. From the ComfyUI root, use an account with access to [AtomicChat/MAGI-2-W3A8-38E](https://huggingface.co/AtomicChat/MAGI-2-W3A8-38E). Skip files already installed.
+3. From the ComfyUI root, use the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli) to download and verify Mini. The public checkpoint requires no access request. The commands pin the revision used in testing and include all 45 files in the manifest.
 
 ```bash
-MODEL=models/diffusion_models/magi2_w3a8_38e
-hf download AtomicChat/MAGI-2-W3A8-38E --revision 0b480ead3137ebc0ab5bcd00d0b48dee090ef3f6 \
-  --include 'model-*.safetensors' 'model.safetensors.index.json' 'config.json' 'route.safetensors' \
-  --local-dir "$MODEL"
-hf download AtomicChat/MAGI-2-W3A8 audio_latent_stats.safetensors \
+REPO=AtomicChat/MAGI-2-W3A8-38E
+REV=0b480ead3137ebc0ab5bcd00d0b48dee090ef3f6
+DIR=models/diffusion_models/magi2_w3a8_38e
+hf download "$REPO" --revision "$REV" --local-dir "$DIR" \
+  --include 'model-*.safetensors' --include model.safetensors.index.json \
+  --include config.json --include route.safetensors --include fit.safetensors \
+  --include SHA256SUMS --include LICENSE --include NOTICE
+hf download "$REPO" audio_latent_stats.safetensors --revision "$REV" \
   --local-dir models/diffusion_models
+(cd "$DIR" && sha256sum --check SHA256SUMS)
 ```
 
 4. The tested checkpoint revision is `0b480ead3137ebc0ab5bcd00d0b48dee090ef3f6`. Keep all 41 shards, the index, config and route map from one revision in the same folder. The default routing policy uses the mask and slot map. It does not read the optional `fit.safetensors`.
